@@ -697,7 +697,7 @@ class SearchPanel(
         }
     }
 
-    private companion object {
+    internal companion object {
         const val FIELD_H = 40
         /** The field and the mic's round button share the list's 280dp width. */
         const val MIC_GAP = 8
@@ -707,6 +707,8 @@ class SearchPanel(
         const val FIELD_ICON = 14
         const val FIELD_PAD = 14
         const val FIELD_GAP = 9
+        /** The width the field's text gets, in dp: between the search glyph and the phone icon. */
+        const val TEXT_W = FIELD_W - (FIELD_PAD + FIELD_ICON + FIELD_GAP) - (FIELD_PAD + PHONE_ICON + FIELD_GAP)
         /** The field, then a breath before the results. */
         const val STRIP_Y = FIELD_H + 8
         const val BODY_Y = STRIP_Y + LetterStrip.HEIGHT + 6

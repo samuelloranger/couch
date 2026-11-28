@@ -73,6 +73,7 @@ class IndexScreen(
     private val programs = FocusRow(activity).apply {
         gapDp = IndexTokens.CARD_GAP
         leavesAtStart = true
+        hidesBeforeStart = true
         setStartPadding(activity.dp(STRIP_START) - activity.dp(Tokens.RING_INSET))
     }
     /** The selected folder's apps, in the channel row's place. */
@@ -671,8 +672,12 @@ class IndexScreen(
     /** The card the row last had focus on for [entry]'s channel, if the row holds that channel's cards now. */
     private fun currentProgram(entry: IndexEntry): Tile? {
         if (stripKey != entry.stripKey) return null
-        val tile = programs.current()?.tile ?: return null
-        return tile.takeIf { t -> entry.programs.any { it.key == t.key } }
+        // By key against the full channel, not the cards built so far: a refill adds cards in steps.
+        val key = programs.rememberedKey ?: return null
+        val tile = entry.programs.firstOrNull { it.key == key }
+        // The card is gone from the channel: start over at the first card, in the strip as in the text.
+        if (tile == null) programs.forget()
+        return tile
     }
 
     private fun card(tile: Tile, cardLook: String) = Card(

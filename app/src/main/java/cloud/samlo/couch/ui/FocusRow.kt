@@ -28,6 +28,12 @@ class FocusRow(context: Context) : HorizontalScrollView(context) {
     /** Left from the first card may leave the row (to whatever the parent finds), as in the Index layout. */
     var leavesAtStart = false
 
+    /**
+     * A card that has glided past the row's start is not drawn, instead of showing as a cut slice
+     * beside the focused card. It stays focusable: only its alpha changes.
+     */
+    var hidesBeforeStart = false
+
     val strip: LinearLayout = object : LinearLayout(context) {
         init {
             isChildrenDrawingOrderEnabled = true
@@ -82,7 +88,22 @@ class FocusRow(context: Context) : HorizontalScrollView(context) {
         }
         fixMargins()
         // Widths changed: re-clamp once the new layout is in.
-        post { remembered()?.let { reveal(it) } }
+        post {
+            remembered()?.let { reveal(it) }
+            hideBeforeStart()
+        }
+    }
+
+    /** Whether a card whose left edge sits at [left] (row coordinates, translation included) is before the row's start. */
+    private fun isBeforeStart(left: Float) = left < strip.paddingStart - 1f
+
+    private fun hideBeforeStart() {
+        if (!hidesBeforeStart) return
+        val shift = strip.translationX
+        for (i in 0 until strip.childCount) {
+            val card = strip.getChildAt(i)
+            card.alpha = if (isBeforeStart(card.left + shift)) 0f else 1f
+        }
     }
 
     /** Space before the first card, where it rests when focused; the row clips anything left of its own edge. */
@@ -111,7 +132,11 @@ class FocusRow(context: Context) : HorizontalScrollView(context) {
         lastIndex = 0
         strip.animate().cancel()
         strip.translationX = 0f
+        hideBeforeStart()
     }
+
+    /** The key of the card focused last time, kept while its row is refilled in steps. */
+    val rememberedKey: String? get() = lastKey
 
     /** The card focused last time, or the one now at its position if it's gone; null for an empty row. */
     fun current(): Card? = remembered() as? Card
@@ -126,8 +151,12 @@ class FocusRow(context: Context) : HorizontalScrollView(context) {
     fun reveal(card: View) {
         val maxShift = (strip.width - width).coerceAtLeast(0)
         val target = -(card.left - strip.paddingStart).coerceIn(0, maxShift).toFloat()
-        if (strip.translationX == target) return
-        strip.animate().translationX(target).setDuration(Tokens.GLIDE_MS).setInterpolator(Tokens.ease).start()
+        if (strip.translationX == target) {
+            hideBeforeStart()
+            return
+        }
+        strip.animate().translationX(target).setDuration(Tokens.GLIDE_MS).setInterpolator(Tokens.ease)
+            .setUpdateListener { hideBeforeStart() }.start()
     }
 
     /** Left/right never leave the row (unless [leavesAtStart]): at either end, focus stays put. */

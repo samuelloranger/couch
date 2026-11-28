@@ -65,7 +65,7 @@
 
     <!-- Search, in the app list's place -->
     <string name="search">Rechercher</string>
-    <string name="search_hint">Tape, ou via ton téléphone</string>
+    <string name="search_hint">Tape, ou via ton cell</string>
     <string name="search_voice">Recherche vocale</string>
     <string name="search_voice_unavailable">Cette télé n’a pas de recherche vocale</string>
     <string name="search_tv_for">Rechercher « %1$s » sur la télé</string>

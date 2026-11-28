@@ -5,6 +5,7 @@ import android.graphics.drawable.GradientDrawable
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import cloud.samlo.couch.R
 import cloud.samlo.couch.data.Usage
@@ -55,7 +56,7 @@ class StatsBar(context: Context, onAllowUsage: () -> Unit) : LinearLayout(contex
             orientation = HORIZONTAL
             gravity = Gravity.BOTTOM
             addView(total, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
-            addView(chart(), LayoutParams(LayoutParams.WRAP_CONTENT, context.dp(BAR_MAX + LETTER_ROW)))
+            addView(chart(), LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
         }
         addView(figures, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         addView(missing, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
@@ -107,9 +108,12 @@ class StatsBar(context: Context, onAllowUsage: () -> Unit) : LinearLayout(contex
         for (i in 0 until Usage.DAYS) {
             addView(LinearLayout(context).apply {
                 orientation = VERTICAL
-                gravity = Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM
+                gravity = Gravity.CENTER_HORIZONTAL
                 bars[i].background = barFills[i]
-                addView(bars[i], LayoutParams(context.dp(BAR_W), context.dp(2)))
+                // A fixed-height bay with the bar on its floor: the letters then share one baseline whatever the bar's height.
+                addView(FrameLayout(context).apply {
+                    addView(bars[i], FrameLayout.LayoutParams(context.dp(BAR_W), context.dp(2), Gravity.BOTTOM))
+                }, LayoutParams(context.dp(BAR_W), context.dp(BAR_MAX)))
                 addView(letters[i], letters[i].stack(LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT), top = context.dp(4)))
             }, LayoutParams(context.dp(BAR_W), LayoutParams.MATCH_PARENT).apply { if (i > 0) marginStart = context.dp(BAR_GAP) })
         }
@@ -124,7 +128,5 @@ class StatsBar(context: Context, onAllowUsage: () -> Unit) : LinearLayout(contex
         const val BAR_W = 12
         const val BAR_GAP = 5
         const val BAR_MAX = 30
-        /** The gap under the bars plus a day letter's line. */
-        const val LETTER_ROW = 13
     }
 }
