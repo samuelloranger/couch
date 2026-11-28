@@ -89,8 +89,8 @@ class IndexFocusTest {
     fun leftReachesTheRailAndRightReturnsToTheSelectedApp() {
         key(KeyEvent.KEYCODE_DPAD_DOWN)
         key(KeyEvent.KEYCODE_DPAD_LEFT)
-        // Without inputs the rail offers Search and Settings; which one depends on the row's place.
-        assertTrue(focused() === rail().search || focused() === rail().settings)
+        // Left lands on the rail's current item: Home, while Search is closed.
+        assertSame(rail().home, focused())
         key(KeyEvent.KEYCODE_DPAD_RIGHT)
         assertEquals("b", focusedRow().entry.key)
     }
@@ -252,7 +252,7 @@ class IndexFocusTest {
     @Test
     fun menuKeyOffAnAppRowOrCardIsNotSwallowed() {
         key(KeyEvent.KEYCODE_DPAD_LEFT)
-        assertTrue(focused() === rail().search || focused() === rail().settings)
+        assertSame(rail().home, focused())
         onMain { assertFalse(activity.consumesKey(KeyEvent.KEYCODE_MENU, KeyEvent.ACTION_DOWN)) }
     }
 
