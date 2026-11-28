@@ -317,6 +317,26 @@ class IndexFocusTest {
         assertColumnAgrees("p1", 1, 14)
     }
 
+    @Test
+    fun aCardGlidedPastTheStripsStartIsNotDrawnAndTheFocusedOneIs() {
+        onMain { index.bind(longChannel((1..15).map { "p$it" }), cloud.samlo.couch.data.Config()) }
+        repeat(7) { key(KeyEvent.KEYCODE_DPAD_RIGHT) }
+        // Let the glide and its per-frame updates finish.
+        Thread.sleep(800)
+        onMain { }
+        val strip = strip()
+        val focused = focused() as cloud.samlo.couch.ui.Card
+        assertTrue("the strip should have scrolled", strip.strip.translationX < 0f)
+        var hidden = 0
+        strip.cards().forEach { card ->
+            val before = card.left + strip.strip.translationX < strip.strip.paddingStart - 1f
+            if (before) hidden++
+            assertEquals(card.tile.key, if (before) 0f else 1f, card.alpha, 0f)
+        }
+        assertTrue("some card should have left the strip", hidden > 0)
+        assertEquals(1f, focused.alpha, 0f)
+    }
+
     private fun onMain(block: () -> Unit) {
         instrumentation.runOnMainSync { block() }
         instrumentation.waitForIdleSync()
