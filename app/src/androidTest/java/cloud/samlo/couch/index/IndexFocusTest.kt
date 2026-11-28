@@ -7,6 +7,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import cloud.samlo.couch.ui.FocusRow
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -88,8 +89,8 @@ class IndexFocusTest {
     fun leftReachesTheRailAndRightReturnsToTheSelectedApp() {
         key(KeyEvent.KEYCODE_DPAD_DOWN)
         key(KeyEvent.KEYCODE_DPAD_LEFT)
-        // Without inputs the rail offers Search and Settings; which one depends on the row's place.
-        assertTrue(focused() === rail().search || focused() === rail().settings)
+        // Left lands on the rail's current item: Home, while Search is closed.
+        assertSame(rail().home, focused())
         key(KeyEvent.KEYCODE_DPAD_RIGHT)
         assertEquals("b", focusedRow().entry.key)
     }
@@ -116,17 +117,54 @@ class IndexFocusTest {
     }
 
     @Test
-    fun rightFromAMultiChannelAppReachesTheChannelButton() {
+    fun rightFromAMultiChannelAppReachesTheFirstCardAndUpTheChannelButton() {
         // Walk to app d: a, b, the folder, c, d.
         repeat(4) { key(KeyEvent.KEYCODE_DPAD_DOWN) }
         assertEquals("d", focusedRow().entry.key)
+        // Right goes to the cards; the channel picker is one Up away, and Down returns to the cards.
         key(KeyEvent.KEYCODE_DPAD_RIGHT)
+        assertSame(strip().cards().first(), focused())
+        key(KeyEvent.KEYCODE_DPAD_UP)
         assertSame(spotlight().channelButton, focused())
-        // Down from the picker reaches the cards; Back from them returns to the app.
         key(KeyEvent.KEYCODE_DPAD_DOWN)
         assertSame(strip().cards().first(), focused())
         onMain { activity.consumesKey(KeyEvent.KEYCODE_BACK, KeyEvent.ACTION_UP) }
         assertEquals("d", focusedRow().entry.key)
+    }
+
+    @Test
+    fun upFromTheCardsWithNoChannelButtonStaysOnTheCard() {
+        key(KeyEvent.KEYCODE_DPAD_RIGHT)
+        val card = focused()
+        key(KeyEvent.KEYCODE_DPAD_UP)
+        assertSame(card, focused())
+    }
+
+    @Test
+    fun downFromTheCardsStopsAtTheUsageRequestAndNothingBeyondItIsReached() {
+        key(KeyEvent.KEYCODE_DPAD_RIGHT)
+        key(KeyEvent.KEYCODE_DPAD_DOWN)
+        // The test data has no usage access: the request is the next stop, then nothing (no dock).
+        assertSame(child(StatsBar::class.java).allow, focused())
+        key(KeyEvent.KEYCODE_DPAD_DOWN)
+        assertSame(child(StatsBar::class.java).allow, focused())
+    }
+
+    @Test
+    fun rightFromTheListReturnsToTheCardTheRowStoodOn() {
+        key(KeyEvent.KEYCODE_DPAD_RIGHT)
+        key(KeyEvent.KEYCODE_DPAD_RIGHT)
+        val second = strip().cards()[1]
+        assertSame(second, focused())
+        // Down to the usage request and back up: the card the row stood on, not the first.
+        key(KeyEvent.KEYCODE_DPAD_DOWN)
+        key(KeyEvent.KEYCODE_DPAD_UP)
+        assertSame(second, focused())
+        // Back to the list and Right again: the same card.
+        onMain { activity.consumesKey(KeyEvent.KEYCODE_BACK, KeyEvent.ACTION_UP) }
+        assertEquals("a", focusedRow().entry.key)
+        key(KeyEvent.KEYCODE_DPAD_RIGHT)
+        assertSame(second, focused())
     }
 
     @Test
@@ -184,6 +222,50 @@ class IndexFocusTest {
         assertEquals(listOf("c"), activity.moves.map { it.second })
         // The saved place counts every movable app in the list's order, the folder's members included.
         assertEquals(5, activity.moves.single().third)
+    }
+
+    @Test
+    fun menuKeyOpensTheSheetOnAnAppRowAndBackClosesOneLevelAtATime() {
+        onMain { assertTrue(activity.consumesKey(KeyEvent.KEYCODE_MENU, KeyEvent.ACTION_DOWN)) }
+        // Focus is on the sheet's first tile.
+        assertEquals("Pin", focused().contentDescription)
+        // Right to Folder, OK: the folder page.
+        key(KeyEvent.KEYCODE_DPAD_RIGHT)
+        assertEquals("Folder", focused().contentDescription)
+        key(KeyEvent.KEYCODE_DPAD_CENTER)
+        assertEquals("New folder", focused().contentDescription)
+        // Back: the app's page, on the Folder tile; Back again: closed, focus on the row.
+        onMain { activity.consumesKey(KeyEvent.KEYCODE_BACK, KeyEvent.ACTION_UP) }
+        assertEquals("Folder", focused().contentDescription)
+        onMain { activity.consumesKey(KeyEvent.KEYCODE_BACK, KeyEvent.ACTION_UP) }
+        assertEquals("a", focusedRow().entry.key)
+    }
+
+    @Test
+    fun leftFromTheSheetsEdgeClosesIt() {
+        onMain { activity.consumesKey(KeyEvent.KEYCODE_MENU, KeyEvent.ACTION_DOWN) }
+        assertEquals("Pin", focused().contentDescription)
+        onMain { assertTrue(activity.consumesKey(KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.ACTION_DOWN)) }
+        assertEquals("a", focusedRow().entry.key)
+    }
+
+    @Test
+    fun menuKeyOffAnAppRowOrCardIsNotSwallowed() {
+        key(KeyEvent.KEYCODE_DPAD_LEFT)
+        assertSame(rail().home, focused())
+        onMain { assertFalse(activity.consumesKey(KeyEvent.KEYCODE_MENU, KeyEvent.ACTION_DOWN)) }
+    }
+
+    @Test
+    fun theTextAndRightFromTheListStayOnTheLastCardAfterADataRefresh() {
+        key(KeyEvent.KEYCODE_DPAD_RIGHT)
+        key(KeyEvent.KEYCODE_DPAD_RIGHT)
+        val second = strip().cards()[1].tile.key
+        onMain { activity.consumesKey(KeyEvent.KEYCODE_BACK, KeyEvent.ACTION_UP) }
+        // The same channel arrives again, as a reload does: the row keeps its place.
+        onMain { index.bind(IndexTestActivity.defaultData(), cloud.samlo.couch.data.Config()) }
+        key(KeyEvent.KEYCODE_DPAD_RIGHT)
+        assertEquals(second, (focused() as cloud.samlo.couch.ui.Card).tile.key)
     }
 
     private fun onMain(block: () -> Unit) {

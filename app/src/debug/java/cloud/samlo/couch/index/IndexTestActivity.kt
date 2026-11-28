@@ -8,6 +8,7 @@ import cloud.samlo.couch.data.Config
 import cloud.samlo.couch.data.Fetcher
 import cloud.samlo.couch.data.Images
 import cloud.samlo.couch.data.Tile
+import cloud.samlo.couch.ui.Popover
 
 /**
  * An [IndexScreen] bound to crafted data, so its D-pad map can be tested without a TV's apps,
@@ -31,13 +32,33 @@ class IndexTestActivity : Activity() {
         index = IndexScreen(
             this, Images(this, Fetcher(this)),
             onSettings = {}, onUpdate = {},
-            onAppMenu = { _, _ -> }, onFolderMenu = { _, _ -> }, onProgramMenu = {},
+            onAppMenu = { tile, view -> index.showMenu(menuSpec(tile.label), view) }, onFolderMenu = { _, _ -> }, onProgramMenu = {},
             onChannelSelected = { _, _ -> },
             onMoved = { order, key, at -> moves.add(Triple(order, key, at)) },
         )
         index.bind(data ?: defaultData(), Config())
         setContentView(index)
     }
+
+    /** A small app menu for the tests: a Folder tile that opens a second page, and a Manage row. */
+    private fun menuSpec(name: String, focus: String? = null): AppSheet.Spec = AppSheet.Spec(
+        name = name, subtitle = "", iconPkg = null, iconDp = 56,
+        tiles = listOf(
+            Popover.Item(0, "Pin") {},
+            Popover.Item(0, "Folder") {
+                index.showMenu(
+                    AppSheet.Spec(
+                        name = name, subtitle = "", iconPkg = null, iconDp = 56,
+                        sections = listOf(AppSheet.Section(null, listOf(Popover.Item(0, "New folder") {}))),
+                        up = { menuSpec(name, focus = "Folder") },
+                    ),
+                    index,
+                )
+            },
+        ),
+        sections = listOf(AppSheet.Section("Manage", listOf(Popover.Item(0, "Rename") {}))),
+        focus = focus,
+    )
 
     /** The key the search key and Back are routed through, as MainActivity routes them. */
     fun consumesKey(keyCode: Int, action: Int): Boolean =
