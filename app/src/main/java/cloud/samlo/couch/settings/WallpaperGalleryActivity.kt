@@ -75,7 +75,7 @@ class WallpaperGalleryActivity : Activity() {
         frame.keys.text = getString(R.string.gallery_keys, getString(R.string.group_look))
         grid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
         add = chip(R.string.gallery_add, accent = true) { pick() }
-        useMine = chip(R.string.gallery_use_mine, accent = false) { use() }
+        useMine = chip(R.string.gallery_use_mine, accent = false) { if (useMineReason == 0) use() else toast(useMineReason) }
         status = TextView(this).apply {
             textSize = Type.LABEL; typeface = Fonts.hanken(this@WallpaperGalleryActivity, 500); setTextColor(Tokens.textMuted)
         }
@@ -135,6 +135,9 @@ class WallpaperGalleryActivity : Activity() {
 
     private var hasImages = false
 
+    /** Why "Use my images" can't run now (a string resource), or 0 when it can. */
+    private var useMineReason = R.string.gallery_use_none
+
     /** Which source ambient mode shows now, and whether switching to the images is possible. */
     private fun showStatus(images: Boolean) {
         hasImages = images
@@ -148,10 +151,9 @@ class WallpaperGalleryActivity : Activity() {
         status.text = getString(R.string.gallery_status, label)
         // Nothing to switch to without an image, or when the images are already the source.
         val enabled = images && source != "custom"
-        useMine.isFocusable = enabled
-        useMine.isClickable = enabled
+        // Still focusable when there is nothing to switch to: OK says why instead of doing nothing.
         useMine.alpha = if (enabled) 1f else DISABLED
-        if (!enabled && useMine.hasFocus()) add.requestFocus()
+        useMineReason = if (enabled) 0 else if (!images) R.string.gallery_use_none else R.string.gallery_use_already
     }
 
     /** What to do with no images: lead with the phone, then the file picker. */

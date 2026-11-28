@@ -21,7 +21,7 @@ internal fun GodmodePage.toolRows() {
     o.link(ctx.str(R.string.screenshot), ctx.str(R.string.screenshot_help), { ctx.str(R.string.screenshot_value) }) { screenshotSoon() }
     lateinit var home: OptionRow
     var armedAt = 0L
-    home = o.link(ctx.str(R.string.realhome), ctx.str(R.string.realhome_help), gated {
+    home = o.link(ctx.str(R.string.realhome), ctx.str(R.string.realhome_help), gatedEmpty {
         when {
             SystemClock.elapsedRealtime() - armedAt < CONFIRM_MS -> ctx.str(R.string.realhome_confirm)
             RealHome.active(c) -> ctx.str(R.string.realhome_on)
@@ -45,7 +45,7 @@ internal fun GodmodePage.toolRows() {
                 withShell { engine -> ctx.str(if (RealHome.take(c, engine)) R.string.realhome_done else R.string.realhome_refused) }
             }
         }
-    }.needsShell()
+    }.apply { dimmed = { !shellReady() } }
 }
 
 /** Runs [work] with the shell on a worker and toasts what it returns; refreshes the rows after. */

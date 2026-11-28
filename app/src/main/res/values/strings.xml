@@ -792,4 +792,7 @@ It lets Couch change the TV-wide settings on this page. It lasts until Couch is 
     <string name="gallery_keys">OK  Add image  ·  Back  %1$s</string>
     <string name="readout_title">// SYSTEM</string>
     <string name="needs_shell_hint">OK connects first, then runs this.</string>
+    <string name="gallery_use_none">Add an image first</string>
+    <string name="gallery_use_already">Already using your images</string>
+    <string name="keys_rail">▶  Open group  ·  Back  Close</string>
 </resources>

@@ -88,6 +88,9 @@ class GodmodePage(internal val ctx: SettingsContext) : SettingsPage {
     /** A value, or the same marker on every row that waits on the shell. */
     internal fun gated(valueOf: () -> String): () -> String = { if (shellReady()) valueOf() else ctx.str(R.string.needs_shell) }
 
+    /** Like [gated], but a value the row has is always shown. */
+    internal fun gatedEmpty(valueOf: () -> String): () -> String = { Gating.value(shellReady(), valueOf(), ctx.str(R.string.needs_shell)) }
+
     /** Dims the row's name until the shell is there, and says what OK will do. */
     internal fun OptionRow.needsShell(): OptionRow = apply {
         dimmed = { !shellReady() }

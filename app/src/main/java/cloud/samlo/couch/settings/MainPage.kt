@@ -39,7 +39,12 @@ class MainPage(private val ctx: SettingsContext) : SettingsPage {
 
     override fun build() {
         rail.build(current)
-        rail.listen(onFocus = { if (it != current) show(it) }, onEnter = ::enter)
+        rail.listen(onFocus = {
+            ctx.layout.keys.setText(R.string.keys_rail)
+            if (it != current) show(it)
+        }, onEnter = ::enter)
+        ctx.layout.keys.setText(R.string.keys_rail)
+        loadGalleryCount()
         // A saved change shows at once in its group's line; the other lines can't have changed.
         o.onSave = ::summarize
         show(current)
@@ -56,6 +61,24 @@ class MainPage(private val ctx: SettingsContext) : SettingsPage {
         if (current == Group.COUCH) showUpdate?.invoke()
         summarize()
         warnings()
+        loadGalleryCount()
+    }
+
+    /** The image count is read off the UI thread and kept: rows read the kept text, so a restyle never touches disk. */
+    private var galleryText = ""
+
+    private fun loadGalleryCount() {
+        val activity = ctx.activity
+        val dir = ctx.files.dir ?: return
+        thread(name = "gallery-count") {
+            val n = runCatching { WallpaperLibrary(dir).entries().size }.getOrDefault(0)
+            val text = if (n == 0) "" else activity.resources.getQuantityString(R.plurals.gallery_count, n, n)
+            activity.runOnUiThread {
+                if (activity.isDestroyed || text == galleryText) return@runOnUiThread
+                galleryText = text
+                o.rows().forEach { it.refresh() }
+            }
+        }
     }
 
     /** A Back press that started in the options; its repeats and release are swallowed too. */
@@ -165,7 +188,7 @@ class MainPage(private val ctx: SettingsContext) : SettingsPage {
                 if (was != (it == REDDIT)) rebuild(ctx.str(R.string.wallpaper_source))
             },
         )
-        o.page(ctx.str(R.string.gallery_title), ctx.str(R.string.gallery_help), { galleryCount() }) {
+        o.page(ctx.str(R.string.gallery_title), ctx.str(R.string.gallery_help), { galleryText }) {
             ctx.activity.startActivity(android.content.Intent(ctx.activity, WallpaperGalleryActivity::class.java))
         }
         if (config.wallpaper != REDDIT) return
@@ -183,11 +206,6 @@ class MainPage(private val ctx: SettingsContext) : SettingsPage {
             ),
             { config.wallpaperHours.toString() }, set = { config.wallpaperHours = it.toInt() },
         )
-    }
-
-    private fun galleryCount(): String {
-        val n = runCatching { WallpaperLibrary(checkNotNull(ctx.files.dir)).entries().size }.getOrDefault(0)
-        return if (n == 0) "" else ctx.activity.resources.getQuantityString(R.plurals.gallery_count, n, n)
     }
 
     private fun home() {
