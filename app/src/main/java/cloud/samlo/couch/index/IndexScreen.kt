@@ -81,6 +81,8 @@ class IndexScreen(
     private val sheet = AppSheet(activity, modal = false).apply { visibility = GONE }
     /** What [sheet] shows now, so a reload of the same app leaves it alone. */
     private var sheetKey: String? = null
+    /** False while Search's field, mic or letters have focus and the column is blanked. */
+    private var columnOn = true
     private val stats = StatsBar(activity) { Setup.usage.open(activity) }
     /** The rule over the week. */
     private val rule = FlatView(activity).apply { setBackgroundColor(RULE_COLOR) }
@@ -528,6 +530,9 @@ class IndexScreen(
      * While the channels load it shows the name alone and takes no focus, since the column may turn into a
      * row of cards; focus it held through a rebuild or a hide is put back on purpose.
      */
+    /** The sheet takes focus only once the channels are known and the column is showing. */
+    private fun sheetFocus() = if (data?.channelsKnown == true && columnOn) FOCUS_AFTER_DESCENDANTS else FOCUS_BLOCK_DESCENDANTS
+
     private fun showSheet(entry: IndexEntry) {
         val had = sheet.hasFocus()
         if (!hasSheet(entry)) {
@@ -537,7 +542,7 @@ class IndexScreen(
             return
         }
         val known = data?.channelsKnown == true
-        sheet.descendantFocusability = if (known) FOCUS_AFTER_DESCENDANTS else FOCUS_BLOCK_DESCENDANTS
+        sheet.descendantFocusability = sheetFocus()
         val key = "${entry.key}|$known|${Tokens.accent}|${entry.app.signature}"
         if (key != sheetKey) {
             sheetKey = key
@@ -552,7 +557,7 @@ class IndexScreen(
             ))
         }
         sheet.visibility = VISIBLE
-        if (had) (if (known) sheet.entry() else selectedRow())?.requestFocus()
+        if (had) (if (known && columnOn) sheet.entry() else selectedRow())?.requestFocus()
     }
 
     private fun showStats(entry: IndexEntry) {
@@ -727,8 +732,11 @@ class IndexScreen(
      * strip has focus nothing is chosen, and another app's channel would read as a result.
      */
     private fun columnShown(shown: Boolean) {
+        columnOn = shown
         val a = if (shown) 1f else 0f
-        listOf(spotlight, programs, banner, stats, folderGrid).forEach { it.alpha = a }
+        listOf(spotlight, programs, sheet, rule, stats, folderGrid).forEach { it.alpha = a }
+        // Hidden, the sheet must not take focus either.
+        sheet.descendantFocusability = sheetFocus()
     }
 
     /** A folder found by search: the list comes back with it selected, and focus moves into its tiles. */
@@ -851,7 +859,7 @@ class IndexScreen(
     private fun column(entry: IndexEntry?): View? =
         if (entry != null && hasSheet(entry)) {
             // Until the channels are known the column may become cards: nothing to enter yet.
-            sheet.takeIf { it.visibility == VISIBLE && data?.channelsKnown == true }?.entry()
+            sheet.takeIf { it.visibility == VISIBLE && data?.channelsKnown == true && columnOn }?.entry()
         } else {
             programs.current()
         }
