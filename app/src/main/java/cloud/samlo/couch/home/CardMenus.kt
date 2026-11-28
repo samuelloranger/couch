@@ -140,7 +140,7 @@ class CardMenus(
         return AppSheet.Spec(
             name = tile.label,
             subtitle = about.joinToString(" · "),
-            icon = AppSheet.icon(activity, pkg, MENU_ICON_DP),
+            iconPkg = pkg,
             iconDp = MENU_ICON_DP,
             tiles = tiles,
             sections = sections,
@@ -186,7 +186,7 @@ class CardMenus(
             AppSheet.Spec(
                 name = tile.label,
                 subtitle = label,
-                icon = AppSheet.icon(activity, tile.packageName, MENU_ICON_DP),
+                iconPkg = tile.packageName,
                 iconDp = MENU_ICON_DP,
                 sections = listOf(AppSheet.Section(null, items)),
                 up = { appSheet(tile, anchor, focus = label) },

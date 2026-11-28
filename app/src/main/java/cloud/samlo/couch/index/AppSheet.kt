@@ -14,6 +14,7 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import kotlin.concurrent.thread
 import cloud.samlo.couch.data.Banners
 import cloud.samlo.couch.ui.Focus
 import cloud.samlo.couch.ui.Popover
@@ -43,7 +44,8 @@ class AppSheet(context: Context, private val modal: Boolean) : FrameLayout(conte
     class Spec(
         val name: String,
         val subtitle: String,
-        val icon: Bitmap?,
+        /** The app whose launcher icon heads the page; it is drawn off the main thread and set on arrival. */
+        val iconPkg: String?,
         val iconDp: Int,
         val open: Popover.Item? = null,
         val tiles: List<Popover.Item> = emptyList(),
@@ -210,7 +212,7 @@ class AppSheet(context: Context, private val modal: Boolean) : FrameLayout(conte
         gravity = Gravity.CENTER_VERTICAL
         addView(ImageView(context).apply {
             scaleType = ImageView.ScaleType.FIT_XY
-            setImageBitmap(spec.icon)
+            loadIcon(this, spec)
             // A missing icon leaves its place, so the name doesn't jump.
             background = GradientDrawable().apply {
                 cornerRadius = context.dpf(spec.iconDp * ICON_RADIUS_RATIO)
@@ -233,6 +235,22 @@ class AppSheet(context: Context, private val modal: Boolean) : FrameLayout(conte
         }, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = context.dp(16) })
     }
 
+    /** Puts the icon in [view] now if it was drawn before, else draws it on a worker and sets it on arrival. */
+    private fun loadIcon(view: ImageView, spec: Spec) {
+        val pkg = spec.iconPkg ?: return
+        val key = "$pkg|${spec.iconDp}"
+        drawn[key]?.let { view.setImageBitmap(it); return }
+        val appContext = context.applicationContext
+        thread {
+            val bitmap = render(appContext, pkg, spec.iconDp) ?: return@thread
+            main.post {
+                drawn[key] = bitmap
+                // The page may have turned over while it drew.
+                if (view.isAttachedToWindow) view.setImageBitmap(bitmap)
+            }
+        }
+    }
+
     private fun sectionTitle(text: String) = IndexText(context, Type.CAPTION, 600, IndexTokens.hours).apply {
         this.text = text
         isAllCaps = true
@@ -243,9 +261,11 @@ class AppSheet(context: Context, private val modal: Boolean) : FrameLayout(conte
     private fun rule() = View(context).apply { setBackgroundColor(0x14FFFFFF) }
 
     companion object {
-        /** The app's launcher icon at [dp], drawn once at that size: the sheet's header. */
-        fun icon(context: Context, pkg: String?, dp: Int): Bitmap? {
-            pkg ?: return null
+        /** Icons drawn so far, by app and size, so a reopened page shows its icon at once. */
+        private val drawn = HashMap<String, Bitmap>()
+
+        /** The app's launcher icon at [dp], drawn once at that size; call off the main thread. */
+        private fun render(context: Context, pkg: String, dp: Int): Bitmap? {
             val pm = context.packageManager
             val updated = try {
                 pm.getPackageInfo(pkg, 0).lastUpdateTime
@@ -339,7 +359,7 @@ private class SheetRow(context: Context, val item: Popover.Item) : FrameLayout(c
     init {
         isFocusable = true
         isClickable = true
-        contentDescription = item.label
+        contentDescription = describe(item.label, item.hint)
         addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         setOnFocusChangeListener { _, has -> row.chosen = has }
     }
@@ -347,6 +367,10 @@ private class SheetRow(context: Context, val item: Popover.Item) : FrameLayout(c
     /** Shows the row's own label again ([back]) or its confirmation question in the warning colour. */
     fun relabel(back: Boolean) {
         val confirm = item.confirm ?: return
-        row.relabel(if (back) item.label else confirm, warn = !back || item.warn)
+        val label = if (back) item.label else confirm
+        row.relabel(label, warn = !back || item.warn)
+        contentDescription = describe(label, item.hint)
     }
+
+    private fun describe(label: String, hint: String?) = if (hint == null) label else "$label, $hint"
 }

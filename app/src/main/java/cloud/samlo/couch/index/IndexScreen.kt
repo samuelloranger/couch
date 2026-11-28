@@ -339,6 +339,7 @@ class IndexScreen(
         val open = menuPanel.visibility == VISIBLE
         if (!open) menuReturn = anchor
         menu.show(spec)
+        menuPanel.accessibilityPaneTitle = spec.name
         if (!open) {
             menuScrim.visibility = VISIBLE
             menuPanel.visibility = VISIBLE
@@ -522,14 +523,21 @@ class IndexScreen(
     /** True when [entry] is an app with nothing on its channel row: its column is the app's sheet instead. */
     private fun hasSheet(entry: IndexEntry) = !entry.isFolder && !entry.continues && entry.programs.isEmpty()
 
-    /** The sheet for [entry], or gone when it has a channel row: rebuilt only when it would look different. */
+    /**
+     * The sheet for [entry], or gone when it has a channel row: rebuilt only when it would look different.
+     * While the channels load it shows the name alone and takes no focus, since the column may turn into a
+     * row of cards; focus it held through a rebuild or a hide is put back on purpose.
+     */
     private fun showSheet(entry: IndexEntry) {
+        val had = sheet.hasFocus()
         if (!hasSheet(entry)) {
             sheet.visibility = GONE
             sheetKey = null
+            if (had) (programs.current() ?: selectedRow())?.requestFocus()
             return
         }
         val known = data?.channelsKnown == true
+        sheet.descendantFocusability = if (known) FOCUS_AFTER_DESCENDANTS else FOCUS_BLOCK_DESCENDANTS
         val key = "${entry.key}|$known|${Tokens.accent}|${entry.app.signature}"
         if (key != sheetKey) {
             sheetKey = key
@@ -538,12 +546,13 @@ class IndexScreen(
                 name = label,
                 // While the channels load, the name alone: not yet "no channel".
                 subtitle = if (known) activity.getString(R.string.index_no_channel) else "",
-                icon = AppSheet.icon(activity, entry.app.packageName, SHEET_ICON_DP),
+                iconPkg = entry.app.packageName,
                 iconDp = SHEET_ICON_DP,
                 open = Popover.Item(0, activity.getString(R.string.menu_open_app, label)) { entry.app.launch(activity) },
             ))
         }
         sheet.visibility = VISIBLE
+        if (had) (if (known) sheet.entry() else selectedRow())?.requestFocus()
     }
 
     private fun showStats(entry: IndexEntry) {
@@ -840,7 +849,12 @@ class IndexScreen(
 
     /** Where Right from the app list lands: the sheet's first action, or the card the row stood on last. */
     private fun column(entry: IndexEntry?): View? =
-        if (entry != null && hasSheet(entry)) sheet.takeIf { it.visibility == VISIBLE }?.entry() else programs.current()
+        if (entry != null && hasSheet(entry)) {
+            // Until the channels are known the column may become cards: nothing to enter yet.
+            sheet.takeIf { it.visibility == VISIBLE && data?.channelsKnown == true }?.entry()
+        } else {
+            programs.current()
+        }
 
     /** The first chip at the top right that is showing, reached from the apps (no Home Assistant row) or its end. */
     private fun firstTopTarget(): View? = listOf<View>(topBar.inputOffer, topBar.update)

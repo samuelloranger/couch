@@ -7,6 +7,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import cloud.samlo.couch.ui.FocusRow
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -221,6 +222,50 @@ class IndexFocusTest {
         assertEquals(listOf("c"), activity.moves.map { it.second })
         // The saved place counts every movable app in the list's order, the folder's members included.
         assertEquals(5, activity.moves.single().third)
+    }
+
+    @Test
+    fun menuKeyOpensTheSheetOnAnAppRowAndBackClosesOneLevelAtATime() {
+        onMain { assertTrue(activity.consumesKey(KeyEvent.KEYCODE_MENU, KeyEvent.ACTION_DOWN)) }
+        // Focus is on the sheet's first tile.
+        assertEquals("Pin", focused().contentDescription)
+        // Right to Folder, OK: the folder page.
+        key(KeyEvent.KEYCODE_DPAD_RIGHT)
+        assertEquals("Folder", focused().contentDescription)
+        key(KeyEvent.KEYCODE_DPAD_CENTER)
+        assertEquals("New folder", focused().contentDescription)
+        // Back: the app's page, on the Folder tile; Back again: closed, focus on the row.
+        onMain { activity.consumesKey(KeyEvent.KEYCODE_BACK, KeyEvent.ACTION_UP) }
+        assertEquals("Folder", focused().contentDescription)
+        onMain { activity.consumesKey(KeyEvent.KEYCODE_BACK, KeyEvent.ACTION_UP) }
+        assertEquals("a", focusedRow().entry.key)
+    }
+
+    @Test
+    fun leftFromTheSheetsEdgeClosesIt() {
+        onMain { activity.consumesKey(KeyEvent.KEYCODE_MENU, KeyEvent.ACTION_DOWN) }
+        assertEquals("Pin", focused().contentDescription)
+        onMain { assertTrue(activity.consumesKey(KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.ACTION_DOWN)) }
+        assertEquals("a", focusedRow().entry.key)
+    }
+
+    @Test
+    fun menuKeyOffAnAppRowOrCardIsNotSwallowed() {
+        key(KeyEvent.KEYCODE_DPAD_LEFT)
+        assertTrue(focused() === rail().search || focused() === rail().settings)
+        onMain { assertFalse(activity.consumesKey(KeyEvent.KEYCODE_MENU, KeyEvent.ACTION_DOWN)) }
+    }
+
+    @Test
+    fun theTextAndRightFromTheListStayOnTheLastCardAfterADataRefresh() {
+        key(KeyEvent.KEYCODE_DPAD_RIGHT)
+        key(KeyEvent.KEYCODE_DPAD_RIGHT)
+        val second = strip().cards()[1].tile.key
+        onMain { activity.consumesKey(KeyEvent.KEYCODE_BACK, KeyEvent.ACTION_UP) }
+        // The same channel arrives again, as a reload does: the row keeps its place.
+        onMain { index.bind(IndexTestActivity.defaultData(), cloud.samlo.couch.data.Config()) }
+        key(KeyEvent.KEYCODE_DPAD_RIGHT)
+        assertEquals(second, (focused() as cloud.samlo.couch.ui.Card).tile.key)
     }
 
     private fun onMain(block: () -> Unit) {
