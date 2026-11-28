@@ -230,7 +230,7 @@
     <string name="inputs_empty">This TV has no inputs.</string>
     <string name="input_row_help">Pick the icon from cards, or long-press to rename the input.</string>
     <!-- Updates -->
-    <string name="check_updates">Check for updates</string>
+    <string name="check_updates">Check daily</string>
     <string name="check_updates_help">Once a day, Couch asks GitHub for its latest release and shows an Update button left of the weather when there is one.</string>
     <string name="about_update">Version %1$s is available. Press OK to install it.</string>
     <string name="update_chip">Update %1$s</string>
@@ -411,7 +411,7 @@
     <string name="putback_help">Puts back every TV setting godmode changed (animation speed, ad blocking), exactly as it was before. Removed apps have their own list.</string>
     <string name="putback_none">As it came</string>
     <string name="putback_done">Your TV is back as it was.</string>
-    <string name="needs_shell">Connect first</string>
+    <string name="needs_shell">⊘ needs shell</string>
     <string name="needs_shell_toast">Couch needs the TV’s debugging service for this. Connecting…</string>
     <string name="kill_bg">Close background apps</string>
     <string name="kill_bg_help">Closes apps left running in the background, as Android would when memory runs low. They open again normally.</string>
@@ -458,7 +458,7 @@
     <!-- Godmode's live readings; the spaces align the monospace columns. -->
     <string name="readout_ram">"RAM       %1$d%% used"</string>
     <string name="readout_storage">"STORAGE   %1$s free"</string>
-    <string name="readout_net">"NETWORK   ↓ %1$s  ↑ %2$s"</string>
+    <string name="readout_net">"NETWORK   ↓ %1$s\n          ↑ %2$s"</string>
     <string name="readout_uptime">"ON FOR    %1$dd %2$02dh %3$02dm"</string>
     <string name="readout_address">"ADDRESS   %1$s"</string>
     <!-- Godmode: the computer route, the sleep timer, screenshots and the real home. -->
@@ -706,7 +706,7 @@ It lets Couch change the TV-wide settings on this page. It lasts until Couch is 
     <string name="hass_hint">Up to six lights, plugs and appliances in a row at the top of the Index. OK switches a light or plug, holding OK dims a light.</string>
     <string name="hass_help">Lights, plugs and appliances on the Index</string>
     <string name="hass_connection">Connection</string>
-    <string name="hass_connect">Connect from your phone</string>
+    <string name="hass_connect">Connect</string>
     <string name="hass_connect_help">Scan the code with your phone and paste a long-lived access token, made in Home Assistant under your profile, Security.</string>
     <string name="hass_not_connected">Not connected</string>
     <string name="hass_forget">Disconnect</string>
@@ -750,16 +750,46 @@ It lets Couch change the TV-wide settings on this page. It lasts until Couch is 
 
     <!-- Ambient image gallery -->
     <string name="gallery_title">Ambient images</string>
-    <string name="gallery_help">Preview, add or delete photos. Images alternate every 30 seconds.</string>
+    <string name="gallery_help">Images alternate every 30 seconds while ambient mode is on.</string>
     <string name="gallery_add">Add image</string>
     <string name="gallery_use">Use for ambient</string>
-    <string name="gallery_refresh">Refresh</string>
     <string name="gallery_selected">My images is selected for ambient mode.</string>
-    <string name="gallery_empty">No images yet. Add a file or send photos from Couch on iPhone.</string>
     <string name="gallery_failed">Unable to complete this action. Try again with a JPEG, PNG or WebP image up to 20 MB and 16 megapixels.</string>
     <string name="gallery_delete">Delete image</string>
     <string name="gallery_delete_again">Press OK again to delete</string>
     <string name="gallery_fullscreen">Full screen</string>
     <string name="gallery_phone_import">No file picker is available. Add photos from Couch on iPhone.</string>
     <string name="gallery_importing">Adding image…</string>
+
+    <!-- Customize: icon rail, detail column, key hints -->
+    <string name="group_connections">Connections</string>
+    <string name="summary_permissions_on">All permissions on</string>
+    <string name="keys_step">◀ ▶  Change  ·  Back  Groups</string>
+    <string name="keys_open">OK  Open  ·  Back  Groups</string>
+    <string name="keys_edit">OK  Edit  ·  Back  Groups</string>
+    <string name="keys_switch">OK  Switch  ·  Back  Groups</string>
+    <string name="keys_page">OK  Select  ·  Left or Back  %1$s</string>
+    <string name="breadcrumb">%1$s › %2$s</string>
+    <string name="preview_label">PREVIEW</string>
+    <string name="preview_progress">Progress bar</string>
+    <plurals name="gallery_count">
+        <item quantity="one">%d image</item>
+        <item quantity="other">%d images</item>
+    </plurals>
+    <string name="apps_count">%1$d of %2$d shown</string>
+    <string name="apps_show_all">Show all</string>
+    <string name="inputs_back">Back to Home screen</string>
+    <string name="inputs_none">None</string>
+    <string name="hass_connected">Connected</string>
+    <string name="setup_on_value">On</string>
+    <string name="setup_off_turn_on">Off · Turn on</string>
+    <string name="gallery_use_mine">Use my images</string>
+    <string name="gallery_status">Ambient is showing: %1$s</string>
+    <string name="gallery_empty_title">No images yet</string>
+    <string name="gallery_empty_body">Send photos from Couch on iPhone, or pick a JPEG, PNG or WebP file here.</string>
+    <string name="gallery_phone_title">On your iPhone</string>
+    <string name="gallery_phone_body">Open Couch, choose Photos, then pick what to show here.</string>
+    <string name="gallery_keys">OK  Add image  ·  Back  %1$s</string>
+    <string name="readout_title">// SYSTEM</string>
+    <string name="needs_shell_hint">OK connects first, then runs this.</string>
 </resources>

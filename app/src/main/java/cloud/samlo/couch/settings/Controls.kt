@@ -4,13 +4,11 @@ import cloud.samlo.couch.ui.Fonts
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
-import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -58,43 +56,6 @@ class Segments(context: Context, labels: List<String>) : LinearLayout(context) {
         private const val MAX_CHARS = 24
 
         fun fit(labels: List<String>) = labels.size in 2..3 && labels.sumOf { it.length } <= MAX_CHARS
-    }
-}
-
-/** The accent colours as dots; the current one gets a ring. */
-@SuppressLint("ViewConstructor")
-class Swatches(context: Context, private val colors: List<Int>) : LinearLayout(context) {
-    private val dots = colors.map { View(context) }
-
-    init {
-        orientation = HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL
-        dots.forEachIndexed { i, dot ->
-            addView(dot, LayoutParams(context.dp(SIZE), context.dp(SIZE)).apply { if (i > 0) marginStart = context.dp(6) })
-        }
-    }
-
-    fun select(index: Int) = dots.forEachIndexed { i, dot -> dot.background = dot(colors[i], i == index) }
-
-    private fun dot(color: Int, on: Boolean): Drawable {
-        val fill = oval(color)
-        val inset = context.dp(4)
-        if (!on) return LayerDrawable(arrayOf(fill)).apply { setLayerInset(0, inset, inset, inset, inset) }
-        // A light ring, a dark gap, then the colour: readable around White too.
-        return LayerDrawable(arrayOf(oval(Tokens.textPrimary), oval(Tokens.background), fill)).apply {
-            val gap = context.dp(2)
-            setLayerInset(1, gap, gap, gap, gap)
-            setLayerInset(2, gap * 2, gap * 2, gap * 2, gap * 2)
-        }
-    }
-
-    private fun oval(color: Int) = GradientDrawable().apply {
-        shape = GradientDrawable.OVAL
-        setColor(color)
-    }
-
-    private companion object {
-        const val SIZE = 24
     }
 }
 

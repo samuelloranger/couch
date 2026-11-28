@@ -235,7 +235,7 @@
     <string name="inputs_empty">Cette télé n’a pas d’entrées.</string>
     <string name="input_row_help">Choisis l’icône sur des cartes, ou renomme l’entrée avec un appui long.</string>
     <!-- Mises à jour -->
-    <string name="check_updates">Rechercher les mises à jour</string>
+    <string name="check_updates">Vérifier chaque jour</string>
     <string name="check_updates_help">Une fois par jour, Couch demande à GitHub sa dernière version et affiche un bouton Mise à jour à gauche de la météo s’il y en a une.</string>
     <string name="about_update">La version %1$s est disponible. Appuie sur OK pour l’installer.</string>
     <string name="update_chip">Mise à jour %1$s</string>
@@ -421,7 +421,7 @@
     <string name="putback_help">Remet chaque réglage de la télé que le godmode a changé (vitesse des animations, blocage des pubs) exactement comme avant. Les applis retirées ont leur propre liste.</string>
     <string name="putback_none">Comme à l’origine</string>
     <string name="putback_done">Ta télé est revenue comme avant.</string>
-    <string name="needs_shell">Connecte-toi d’abord</string>
+    <string name="needs_shell">⊘ shell requis</string>
     <string name="needs_shell_toast">Couch a besoin du service de débogage de la télé pour ça. Connexion…</string>
     <string name="kill_bg">Fermer les applis en arrière-plan</string>
     <string name="kill_bg_help">Ferme les applis restées ouvertes en arrière-plan, comme Android le ferait quand la mémoire manque. Elles se rouvrent normalement.</string>
@@ -469,7 +469,7 @@
     <!-- Les mesures en direct du godmode ; les espaces alignent les colonnes en monospace. -->
     <string name="readout_ram">"MÉMOIRE   %1$d %% utilisée"</string>
     <string name="readout_storage">"STOCKAGE  %1$s libres"</string>
-    <string name="readout_net">"RÉSEAU    ↓ %1$s  ↑ %2$s"</string>
+    <string name="readout_net">"RÉSEAU    ↓ %1$s\n          ↑ %2$s"</string>
     <string name="readout_uptime">"ALLUMÉE   %1$d j %2$02d h %3$02d"</string>
     <string name="readout_address">"ADRESSE   %1$s"</string>
     <!-- Godmode : la voie de l’ordinateur, la veille, les captures et le vrai écran d’accueil. -->
@@ -720,7 +720,7 @@ Elle permet à Couch de changer les réglages de toute la télé sur cette page.
     <string name="hass_hint">Jusqu\'à six lumières, prises et électroménagers sur une ligne, en haut de l\'Index. OK allume ou éteint une lumière ou une prise, maintenir OK règle l\'intensité.</string>
     <string name="hass_help">Lumières, prises et électroménagers dans l\'Index</string>
     <string name="hass_connection">Connexion</string>
-    <string name="hass_connect">Connecter depuis le téléphone</string>
+    <string name="hass_connect">Connecter</string>
     <string name="hass_connect_help">Scannez le code avec votre téléphone et collez un jeton d\'accès longue durée, créé dans Home Assistant sous votre profil, Sécurité.</string>
     <string name="hass_not_connected">Non connecté</string>
     <string name="hass_forget">Déconnecter</string>
@@ -764,16 +764,46 @@ Elle permet à Couch de changer les réglages de toute la télé sur cette page.
 
     <!-- Ambient image gallery -->
     <string name="gallery_title">Images de veille</string>
-    <string name="gallery_help">Aperçu, ajout et suppression de photos. Les images alternent toutes les 30 secondes.</string>
+    <string name="gallery_help">Les images alternent toutes les 30 secondes quand la veille est active.</string>
     <string name="gallery_add">Ajouter une image</string>
     <string name="gallery_use">Utiliser en veille</string>
-    <string name="gallery_refresh">Actualiser</string>
     <string name="gallery_selected">Mes images est sélectionné pour la veille.</string>
-    <string name="gallery_empty">Aucune image. Ajoutez un fichier ou envoyez des photos depuis Couch sur iPhone.</string>
     <string name="gallery_failed">Impossible de terminer cette action. Réessayez avec une image JPEG, PNG ou WebP de 20 Mo et 16 mégapixels maximum.</string>
     <string name="gallery_delete">Supprimer l’image</string>
     <string name="gallery_delete_again">Appuie sur OK encore pour supprimer</string>
     <string name="gallery_fullscreen">Plein écran</string>
     <string name="gallery_phone_import">Aucun sélecteur de fichiers disponible. Ajoutez des photos depuis Couch sur iPhone.</string>
     <string name="gallery_importing">Ajout de l’image…</string>
+
+    <!-- Customize: icon rail, detail column, key hints -->
+    <string name="group_connections">Connexions</string>
+    <string name="summary_permissions_on">Toutes les autorisations accordées</string>
+    <string name="keys_step">◀ ▶  Changer  ·  Retour  Groupes</string>
+    <string name="keys_open">OK  Ouvrir  ·  Retour  Groupes</string>
+    <string name="keys_edit">OK  Modifier  ·  Retour  Groupes</string>
+    <string name="keys_switch">OK  Basculer  ·  Retour  Groupes</string>
+    <string name="keys_page">OK  Choisir  ·  Gauche ou Retour  %1$s</string>
+    <string name="breadcrumb">%1$s › %2$s</string>
+    <string name="preview_label">APERÇU</string>
+    <string name="preview_progress">Barre de progression</string>
+    <plurals name="gallery_count">
+        <item quantity="one">%d image</item>
+        <item quantity="other">%d images</item>
+    </plurals>
+    <string name="apps_count">%1$d sur %2$d affichées</string>
+    <string name="apps_show_all">Tout afficher</string>
+    <string name="inputs_back">Retour à l’écran d’accueil</string>
+    <string name="inputs_none">Aucune</string>
+    <string name="hass_connected">Connecté</string>
+    <string name="setup_on_value">Activé</string>
+    <string name="setup_off_turn_on">Désactivé · Activer</string>
+    <string name="gallery_use_mine">Utiliser mes images</string>
+    <string name="gallery_status">La veille affiche : %1$s</string>
+    <string name="gallery_empty_title">Aucune image</string>
+    <string name="gallery_empty_body">Envoyez des photos depuis Couch sur iPhone, ou choisissez un fichier JPEG, PNG ou WebP ici.</string>
+    <string name="gallery_phone_title">Sur votre iPhone</string>
+    <string name="gallery_phone_body">Ouvrez Couch, choisissez Photos, puis sélectionnez ce qu’il faut afficher ici.</string>
+    <string name="gallery_keys">OK  Ajouter une image  ·  Retour  %1$s</string>
+    <string name="readout_title">// SYSTÈME</string>
+    <string name="needs_shell_hint">OK se connecte d’abord, puis lance l’action.</string>
 </resources>
