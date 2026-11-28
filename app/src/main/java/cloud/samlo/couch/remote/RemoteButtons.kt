@@ -33,6 +33,8 @@ class RemoteButtons(private val context: Context) {
     private val quick = OverlayPanel(context, context.getString(R.string.remote_quick_hint), end = true)
     private val bluetooth = BluetoothAudio(context)
     private val tv = TvQuick(context, bluetooth::connectedName) {
+        // The TV's values arrived: a list that has the picture and sound rows replaces the one
+        // shown, open or not.
         prepareQuick()
         quick.refreshRows()
     }
@@ -200,8 +202,16 @@ class RemoteButtons(private val context: Context) {
         when (code) {
             config.remoteInputKey -> {
                 quick.close()
+                if (!inputs.ready) inputs.prepare(listOf(PanelItem.note(LOADING, context.getString(R.string.panel_loading))), inputHint(false))
                 // A second press steps to the next input, as the TV's own list does.
-                inputs.show(if (inputs.isOpen) nextInput() else onScreen())
+                if (inputs.isOpen) {
+                    inputs.show(nextInput())
+                } else {
+                    val screen = onScreen()
+                    inputs.now = screen.now
+                    inputs.opensOn = screen.opens
+                    inputs.show(screen.opens)
+                }
             }
             config.remoteSettingsKey -> {
                 inputs.close()
@@ -210,7 +220,9 @@ class RemoteButtons(private val context: Context) {
                     quick.close()
                     tvMenu()
                 } else {
-                    prepareQuick()
+                    // Built ahead (and again when the TV's values arrive, even while open): the
+                    // press itself only reveals it, or says it's loading.
+                    if (!quick.ready) quick.prepare(listOf(PanelItem.note(LOADING, context.getString(R.string.panel_loading))))
                     quick.show(null)
                     // Picture mode may have changed on the TV's own menu since: read it again.
                     tv.refresh()
@@ -219,17 +231,23 @@ class RemoteButtons(private val context: Context) {
         }
     }
 
+    /** What [onScreen] finds: [now] is marked in the panel, [opens] is where it starts. */
+    private class Screen(val now: String?, val opens: String?)
+
     /**
      * What is on screen, for the panel to open on: the app in front, else (an input's picture
-     * belongs to the TV's own player, which isn't listed) the input last chosen here, else the first
-     * input. Couch's own home screen counts as nothing on screen.
+     * belongs to the TV's own player, which isn't listed) the input last chosen here. That is what
+     * is marked as on now. With neither, the panel opens on the first input with something
+     * plugged in (any input when none is). Couch's own home screen counts as nothing on screen.
      */
-    private fun onScreen(): String? {
+    private fun onScreen(): Screen {
         val front = Usage.front(context)
-        if (front != null && front != context.packageName && front in inputs) return front
+        if (front != null && front != context.packageName && front in inputs) return Screen(front, front)
         val keys = inputs.inputKeys
-        if (front != context.packageName) Prefs.of(context).getString(LAST_INPUT, null)?.takeIf { it in keys }?.let { return it }
-        return keys.firstOrNull()
+        if (front != context.packageName) {
+            Prefs.of(context).getString(LAST_INPUT, null)?.takeIf { it in keys }?.let { return Screen(it, it) }
+        }
+        return Screen(null, inputs.pluggedInputKeys.firstOrNull() ?: keys.firstOrNull())
     }
 
     private fun nextInput(): String? {
@@ -238,10 +256,23 @@ class RemoteButtons(private val context: Context) {
         return keys.getOrNull(at + 1) ?: keys.firstOrNull()
     }
 
+    /**
+     * Builds the Settings list on the worker (it asks the package manager about each screen and
+     * Android about the Bluetooth devices) and hands it to the panel, which only rebuilds when
+     * something in it changed. Nothing runs on the main thread when the button is pressed.
+     */
     private fun prepareQuick() {
-        val code = config.remoteSettingsKey
-        val audio = bluetooth.items(context.getString(R.string.quick_section_bluetooth))
-        quick.prepare(QuickItems.build(context, if (code > 0) ::tvMenu else null, tv.items() + audio))
+        if (stopped) return
+        runCatching {
+            worker.execute {
+                val code = config.remoteSettingsKey
+                val items = QuickItems.build(
+                    context, if (code > 0) ::tvMenu else null,
+                    tv.items(context.getString(R.string.quick_page_quick)), bluetooth.items(), bluetooth::connectedName,
+                )
+                main.post { if (!stopped) quick.prepare(items) }
+            }
+        }
     }
 
     /** Replays the Settings button to the TV, so its own quick settings open. */
@@ -261,12 +292,23 @@ class RemoteButtons(private val context: Context) {
                 main.post {
                     if (stopped) return@post
                     home.use(loaded.url, loaded.ids)
-                    val hint = context.getString(if (loaded.ids.isEmpty()) R.string.remote_input_hint else R.string.remote_input_hint_home)
-                    inputs.prepare(loaded.items, hint)
+                    // Opened on the placeholder: the real list starts where a normal opening would.
+                    if (inputs.isOpen) {
+                        val screen = onScreen()
+                        inputs.now = screen.now
+                        inputs.opensOn = screen.opens
+                    }
+                    // Nothing to list (no apps, no inputs) says so instead of opening to nothing.
+                    inputs.prepare(
+                        loaded.items.ifEmpty { listOf(PanelItem.note("none", context.getString(R.string.panel_empty))) },
+                        inputHint(loaded.ids.isNotEmpty()),
+                    )
                 }
             }
         }
     }
+
+    private fun inputHint(withHome: Boolean) = context.getString(if (withHome) R.string.remote_input_hint_home else R.string.remote_input_hint)
 
     init {
         inputs.onChosen = { Prefs.of(context).edit().putString(LAST_INPUT, it).apply() }
@@ -282,6 +324,7 @@ class RemoteButtons(private val context: Context) {
 
     companion object {
         private const val LAST_INPUT = "inputs:last"
+        private const val LOADING = "loading"
         private const val AWAIT_MS = 8_000
         private val RETRY_MS = listOf(3_000L, 15_000L, 60_000L, 300_000L)
 

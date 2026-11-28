@@ -565,7 +565,7 @@ Elle permet à Couch de changer les réglages de toute la télé sur cette page.
 
     <!-- Remote buttons -->
     <string name="remote_input_hint">OK : ouvrir  ·  Retour : fermer</string>
-    <string name="remote_quick_hint">OK : ouvrir  ·  Réglages encore : ceux du téléviseur  ·  Retour : fermer</string>
+    <string name="remote_quick_hint">OK : ouvrir  ·  ◀ ▶ : changer  ·  Retour : fermer</string>
     <string name="quick_section_settings">Réglages</string>
     <string name="quick_section_tv">Téléviseur</string>
     <string name="quick_settings">Tous les paramètres</string>
@@ -576,7 +576,6 @@ Elle permet à Couch de changer les réglages de toute la télé sur cette page.
     <string name="quick_sleep">Minuterie de veille</string>
     <string name="quick_sleep_minutes">%1$d min</string>
     <string name="quick_tv_menu">Réglages rapides du téléviseur</string>
-    <string name="quick_tv_menu_detail">Mode image, luminosité…</string>
     <string name="quick_picture">Réglages d’image</string>
     <string name="quick_sound">Réglages de son</string>
     <string name="quick_notifications">Notifications du téléviseur</string>
@@ -641,8 +640,11 @@ Elle permet à Couch de changer les réglages de toute la télé sur cette page.
     <string name="pin_title">Entre le NIP affiché par le téléviseur</string>
     <string name="pin_hint">Haut/Bas : changer  ·  Gauche/Droite : déplacer  ·  Les chiffres s’entrent  ·  OK : jumeler  ·  Retour : annuler</string>
     <string name="quick_section_bluetooth">Audio Bluetooth</string>
+    <string name="quick_page_quick">Rapide</string>
+    <string name="bt_none_connected">Aucun connecté</string>
+    <string name="panel_loading">Chargement…</string>
+    <string name="panel_empty">Rien à afficher</string>
     <string name="bt_connected">Connecté</string>
-    <string name="bt_not_connected">Non connecté</string>
     <plurals name="setup_missing">
         <item quantity="one">%d autorisation est désactivée</item>
         <item quantity="many">%d autorisations sont désactivées</item>

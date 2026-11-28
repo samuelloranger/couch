@@ -35,15 +35,16 @@ class TvQuick(private val context: Context, private val bluetoothOutput: () -> S
 
     fun release() = worker.shutdownNow()
 
-    fun items(): List<PanelItem> {
+    /** The rows, under [section] (the page they sit on). */
+    fun items(section: String): List<PanelItem> {
         if (values.isEmpty()) return emptyList()
-        val section = context.getString(R.string.quick_section_picture)
         val items = mutableListOf<PanelItem>()
         fun row(target: String, label: Int, glyph: Int) {
             if (target !in values) return
             items += PanelItem(
                 "tv:$target", section, context.getString(label), PanelItem.Icon.Glyph(glyph),
                 detail = { values[target]?.let { name(target, it.value) } },
+                fraction = { values[target]?.let(::place) },
                 adjust = { _, by -> step(target, by) },
             )
         }
@@ -52,10 +53,17 @@ class TvQuick(private val context: Context, private val bluetoothOutput: () -> S
         row(TvSettings.LIGHT_SENSOR, R.string.quick_light_sensor, R.drawable.qs_sensor)
         row(TvSettings.OUTPUT, R.string.quick_output, R.drawable.ic_speaker)
         row(TvSettings.POWER_SAVING, R.string.quick_power_saving, R.drawable.qs_eco)
-        items += PanelItem("tv:pictureOff", section, context.getString(R.string.quick_picture_off), PanelItem.Icon.Glyph(R.drawable.qs_picture_off)) {
+        items += PanelItem(PICTURE_OFF, section, context.getString(R.string.quick_picture_off), PanelItem.Icon.Glyph(R.drawable.qs_picture_off)) {
             worker.execute { runCatching { tv.pictureOff() } }
         }
         return items
+    }
+
+    /** Where a number setting stands between its ends; null for a choice from a list. */
+    private fun place(setting: TvSettings.Setting): Float? {
+        if (setting.choices.isNotEmpty() || setting.max <= setting.min) return null
+        val number = setting.value.toFloatOrNull() ?: return null
+        return (number - setting.min) / (setting.max - setting.min)
     }
 
     private fun step(target: String, by: Int) {
@@ -85,13 +93,15 @@ class TvQuick(private val context: Context, private val bluetoothOutput: () -> S
         return res?.let(context::getString) ?: value
     }
 
-    private companion object {
-        val PICTURE_MODES = mapOf(
+    companion object {
+        const val PICTURE_OFF = "tv:pictureOff"
+
+        private val PICTURE_MODES = mapOf(
             "vivid" to R.string.picture_vivid, "standard" to R.string.picture_standard, "cinema" to R.string.picture_cinema,
             "game" to R.string.picture_game, "graphics" to R.string.picture_graphics, "photo" to R.string.picture_photo,
             "custom" to R.string.picture_custom,
         )
-        val OUTPUTS = mapOf("speaker" to R.string.output_speaker, "audioSystem" to R.string.output_audio_system)
-        val POWER_SAVING = mapOf("off" to R.string.no, "low" to R.string.power_low, "high" to R.string.power_high, "pictureOff" to R.string.quick_picture_off)
+        private val OUTPUTS = mapOf("speaker" to R.string.output_speaker, "audioSystem" to R.string.output_audio_system)
+        private val POWER_SAVING = mapOf("off" to R.string.no, "low" to R.string.power_low, "high" to R.string.power_high, "pictureOff" to R.string.quick_picture_off)
     }
 }

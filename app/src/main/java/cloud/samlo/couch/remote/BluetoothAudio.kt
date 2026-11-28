@@ -12,6 +12,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.SystemClock
 import cloud.samlo.couch.R
 
 /**
@@ -49,21 +50,38 @@ class BluetoothAudio(private val context: Context) {
         requested = false
     }
 
-    /** The name of the device the sound goes to now, or null for the TV's own outputs. */
-    fun connectedName(): String? = if (!allowed()) null else runCatching { a2dp?.connectedDevices?.firstOrNull()?.name }.getOrNull()
+    @Volatile private var inUse: List<BluetoothDevice> = emptyList()
+    @Volatile private var askedAt = 0L
 
-    fun items(section: String): List<PanelItem> {
+    /**
+     * The devices the sound goes to now. Asking Android is a Binder call and rows ask each time
+     * they draw, so the answer holds for a second.
+     */
+    private fun connectedDevices(): List<BluetoothDevice> {
+        if (!allowed()) return emptyList()
+        val now = SystemClock.elapsedRealtime()
+        if (now - askedAt < NAME_MS) return inUse
+        inUse = runCatching { a2dp?.connectedDevices.orEmpty() }.getOrDefault(emptyList())
+        askedAt = now
+        return inUse
+    }
+
+    /** The name of the device the sound goes to now, or null for the TV's own outputs. */
+    fun connectedName(): String? = connectedDevices().firstOrNull()?.name
+
+    fun items(section: String = ""): List<PanelItem> {
         if (!allowed()) return emptyList()
         val devices = runCatching { adapter?.bondedDevices.orEmpty().filter(::isAudio).sortedBy { it.name.orEmpty() } }.getOrDefault(emptyList())
         return devices.map { device ->
             PanelItem(
                 "bt:${device.address}", section, device.name ?: device.address, PanelItem.Icon.Glyph(R.drawable.qs_headphones),
-                detail = { context.getString(if (connected(device)) R.string.bt_connected else R.string.bt_not_connected) },
+                // Only the one in use says anything; four "Not connected" lines would be noise.
+                detail = { if (connected(device)) context.getString(R.string.bt_connected) else null },
             ) { open(device) }
         }
     }
 
-    private fun connected(device: BluetoothDevice) = runCatching { a2dp?.getConnectionState(device) == BluetoothProfile.STATE_CONNECTED }.getOrDefault(false)
+    private fun connected(device: BluetoothDevice) = connectedDevices().any { it.address == device.address }
 
     /** Headphones, speakers and sound bars, not the remote or a keyboard. */
     private fun isAudio(device: BluetoothDevice) = device.bluetoothClass?.majorDeviceClass == BluetoothClass.Device.Major.AUDIO_VIDEO
@@ -85,6 +103,7 @@ class BluetoothAudio(private val context: Context) {
 
     companion object {
         const val CONNECT = "android.permission.BLUETOOTH_CONNECT"
+        private const val NAME_MS = 1_000L
         private const val DEVICE_SLICE = "content://com.android.tv.settings.accessories.sliceprovider/device"
     }
 }
