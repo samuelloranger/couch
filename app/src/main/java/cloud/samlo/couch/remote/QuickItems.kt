@@ -70,7 +70,7 @@ object QuickItems {
         // Each paired device has its own page in the TV's settings; they follow the other links.
         second += audio.map { PanelItem(it.key, settings, it.label, it.icon, detail = it.detail, action = it.action) }
 
-        if (tvMenu != null && tvItems.isEmpty()) {
+        if (tvMenu != null) {
             third += PanelItem("tv-menu", tv, context.getString(R.string.quick_tv_menu), PanelItem.Icon.Glyph(R.drawable.qs_tune)) { tvMenu() }
         }
         open(third, "picture", tv, R.string.quick_picture, R.drawable.qs_picture, Intent("com.sony.dtv.base.picturesettings"))

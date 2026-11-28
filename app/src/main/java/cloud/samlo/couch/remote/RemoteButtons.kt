@@ -292,6 +292,12 @@ class RemoteButtons(private val context: Context) {
                 main.post {
                     if (stopped) return@post
                     home.use(loaded.url, loaded.ids)
+                    // Opened on the placeholder: the real list starts where a normal opening would.
+                    if (inputs.isOpen) {
+                        val screen = onScreen()
+                        inputs.now = screen.now
+                        inputs.opensOn = screen.opens
+                    }
                     // Nothing to list (no apps, no inputs) says so instead of opening to nothing.
                     inputs.prepare(
                         loaded.items.ifEmpty { listOf(PanelItem.note("none", context.getString(R.string.panel_empty))) },

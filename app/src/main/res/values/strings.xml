@@ -634,7 +634,6 @@ It lets Couch change the TV-wide settings on this page. It lasts until Couch is 
     <string name="panel_loading">Loading…</string>
     <string name="panel_empty">Nothing to show</string>
     <string name="bt_connected">Connected</string>
-    <string name="bt_not_connected">Not connected</string>
     <plurals name="setup_missing">
         <item quantity="one">%d permission is off</item>
         <item quantity="other">%d permissions are off</item>

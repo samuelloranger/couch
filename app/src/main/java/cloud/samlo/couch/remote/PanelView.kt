@@ -357,8 +357,8 @@ class PanelView(
         /** Nearly solid, so nothing under the panel reads through its text. */
         const val SCRIM_ALPHA = 0xF5000000.toInt()
         /** A side panel's solid scrim extends this far past it, then fades over [SCRIM_FADE]. */
-        const val SCRIM_MARGIN = 24
-        const val SCRIM_FADE = 190
+        const val SCRIM_MARGIN = 40
+        const val SCRIM_FADE = 80
         const val SECTION_GAP = 14
         /** The hint under the list, with its gap. */
         const val HINT_H = 30

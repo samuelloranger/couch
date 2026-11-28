@@ -61,11 +61,11 @@ class PanelRow(context: Context, val item: PanelItem, val style: Style = Style.R
 
     private val unplugged = item.dimmed
     private val nameIdle = when (style) {
-        Style.CARD -> Color.WHITE
+        Style.CARD -> if (unplugged) Tokens.textMuted else Color.WHITE
         Style.PILL -> IndexTokens.pillText
         else -> Tokens.textMuted
-    }.let { if (unplugged) fade(it) else it }
-    private val nameFocus = (if (style == Style.CARD) Color.WHITE else Tokens.textPrimary).let { if (unplugged) fade(it) else it }
+    }.let { if (unplugged && style != Style.CARD) fade(it) else it }
+    private val nameFocus = (if (style == Style.CARD && !unplugged) Color.WHITE else Tokens.textPrimary).let { if (unplugged && style != Style.CARD) fade(it) else it }
 
     private val name = IndexText(
         context,
@@ -200,7 +200,7 @@ class PanelRow(context: Context, val item: PanelItem, val style: Style = Style.R
                 }
             }
             Style.CARD -> port.setTextColor(
-                if (unplugged) Tokens.warning else if (chosen) Color.WHITE else fade(Color.WHITE, 0xC7),
+                if (unplugged) Tokens.textMuted else if (chosen) Color.WHITE else fade(Color.WHITE, 0xC7),
             )
         }
         // An unplugged input or a lost device says why in the warning colour, at full strength.
@@ -283,7 +283,7 @@ class PanelRow(context: Context, val item: PanelItem, val style: Style = Style.R
         val base = tile?.cardColor ?: Tokens.surface
         face = GradientDrawable().apply {
             cornerRadius = context.dpf(style.radius)
-            setColor(if (unplugged) subdued(base) else base)
+            setColor(if (unplugged) Tokens.surface else base)
         }
         background = face
         clipToOutline = true
@@ -310,7 +310,7 @@ class PanelRow(context: Context, val item: PanelItem, val style: Style = Style.R
             addView(ImageView(context).apply {
                 setImageResource(tile.iconRes)
                 setColorFilter(Color.WHITE)
-                alpha = if (unplugged) 0.6f else 0.9f
+                alpha = if (unplugged) 0.5f else 0.9f
             }, LayoutParams(size, size, Gravity.END or Gravity.TOP).apply {
                 topMargin = context.dp(8)
                 marginEnd = context.dp(10)
@@ -405,14 +405,5 @@ class PanelRow(context: Context, val item: PanelItem, val style: Style = Style.R
 
         /** [color] at [alpha] (70% by default), for what is there but out of reach. */
         fun fade(color: Int, alpha: Int = 0xB3): Int = (color and 0x00FFFFFF) or (alpha shl 24)
-
-        /** A card colour of an input with nothing plugged in: less saturated and a little darker. */
-        fun subdued(color: Int): Int {
-            val hsv = FloatArray(3)
-            Color.colorToHSV(color, hsv)
-            hsv[1] *= 0.45f
-            hsv[2] *= 0.8f
-            return Color.HSVToColor(hsv)
-        }
     }
 }

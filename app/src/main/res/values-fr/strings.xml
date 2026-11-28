@@ -645,7 +645,6 @@ Elle permet à Couch de changer les réglages de toute la télé sur cette page.
     <string name="panel_loading">Chargement…</string>
     <string name="panel_empty">Rien à afficher</string>
     <string name="bt_connected">Connecté</string>
-    <string name="bt_not_connected">Non connecté</string>
     <plurals name="setup_missing">
         <item quantity="one">%d autorisation est désactivée</item>
         <item quantity="many">%d autorisations sont désactivées</item>

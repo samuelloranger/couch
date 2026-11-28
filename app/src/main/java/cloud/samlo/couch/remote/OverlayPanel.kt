@@ -294,6 +294,8 @@ class OverlayPanel(
             return
         }
         val row = rows.getOrNull(selected) ?: return
+        // A note ("Loading...") does nothing and must not count as a choice.
+        if (row.item.icon == PanelItem.Icon.None) return
         if (row.item.keepOpen || row.item.adjust != null) {
             row.item.action(context)
             row.refresh()

@@ -31,7 +31,8 @@ and your apps as icon tiles in the Index list's order. Everything fits without s
 usual case. The D-pad moves in every direction, and Up and Down land on the nearest cell in the
 next band. The panel opens on what is on now: the app in front, or the input last chosen here,
 marked with a dot; with neither it opens on the first input that has something plugged in. An
-unplugged input is dimmed and says so in amber, but stays selectable like the TV's own list.
+unplugged input is shown in the neutral idle style and says so, but stays selectable like the TV's
+own list.
 
 OK switches a light or plug and the panel stays open; holding OK on a dimmable light sets its
 brightness with Left and Right. A second press of Input moves to the next input, as the TV's own
@@ -50,9 +51,9 @@ On a row, Left and Right change its value (shown between arrows, with a bar for 
 - **Settings**: all settings, network, accessibility and parental controls, then the paired
   Bluetooth audio devices (OK opens the device's page in the TV's settings, with Connect as the
   first choice; only the connected one says so).
-- **TV**: the TV's own picture, sound, notification, eco, timer, alarm and theatre screens. Without
-  the picture and sound rows above, it also has **TV quick settings**, which opens the TV's own
-  quick settings. Pressing Settings again in the panel does the same.
+- **TV**: **TV quick settings**, which opens the TV's own quick settings (pressing Settings again
+  in the panel does the same), then the TV's own picture, sound, notification, eco, timer, alarm
+  and theatre screens.
 
 Android only lets system apps connect a Bluetooth device, which is why Couch shows the state but
 hands the connecting to the TV's settings.
