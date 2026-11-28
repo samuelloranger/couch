@@ -806,7 +806,7 @@ Elle permet à Couch de changer les réglages de toute la télé sur cette page.
     <string name="gallery_keys">OK  Ajouter une image  ·  Retour  %1$s</string>
     <string name="readout_title">// SYSTÈME</string>
     <string name="needs_shell_hint">OK se connecte d’abord, puis lance l’action.</string>
-    <string name="gallery_use_none">Ajoutez d’abord une image</string>
-    <string name="gallery_use_already">Vos images sont déjà utilisées</string>
+    <string name="gallery_use_none">Ajoute d’abord une image</string>
+    <string name="gallery_use_already">Tes images sont déjà utilisées</string>
     <string name="keys_rail">▶  Ouvrir le groupe  ·  Retour  Fermer</string>
 </resources>
