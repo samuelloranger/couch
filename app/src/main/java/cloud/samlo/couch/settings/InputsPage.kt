@@ -17,6 +17,8 @@ class InputsPage(private val ctx: SettingsContext) : SettingsPage {
         val inputs = InputSource.all(ctx.activity, ctx.config)
         if (inputs.isEmpty()) {
             ctx.layout.hint.text = ctx.str(R.string.inputs_empty)
+            // A page needs something to focus: one way out, so the remote isn't left with nothing.
+            ctx.options.link(ctx.str(R.string.inputs_back), "") { ctx.activity.finish() }
             return
         }
         ctx.options.header(ctx.str(R.string.inputs_names))
