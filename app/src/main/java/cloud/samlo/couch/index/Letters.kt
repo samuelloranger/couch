@@ -13,7 +13,16 @@ object Letters {
     /** The cell for [label]: its first letter with accents folded away, or '#' for a digit or symbol. */
     fun initial(label: String): Char {
         val first = label.trimStart().firstOrNull() ?: return '#'
-        val base = Normalizer.normalize(first.toString(), Normalizer.Form.NFD).firstOrNull()?.uppercaseChar() ?: return '#'
+        // Letters NFD leaves whole: they file under the letter they read as.
+        val plain = when (first.lowercaseChar()) {
+            'œ' -> "O"
+            'æ' -> "A"
+            'ø' -> "O"
+            'ł' -> "L"
+            'ß' -> "S"
+            else -> first.toString()
+        }
+        val base = Normalizer.normalize(plain, Normalizer.Form.NFD).firstOrNull()?.uppercaseChar() ?: return '#'
         return if (base in 'A'..'Z') base else '#'
     }
 

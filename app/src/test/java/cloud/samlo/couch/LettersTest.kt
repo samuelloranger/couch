@@ -17,6 +17,11 @@ class LettersTest {
         assertEquals('#', Letters.initial("1Password"))
         assertEquals('#', Letters.initial("  "))
         assertEquals('#', Letters.initial("日本"))
+        assertEquals('O', Letters.initial("Œuvre"))
+        assertEquals('A', Letters.initial("Æon"))
+        assertEquals('O', Letters.initial("Øl"))
+        assertEquals('L', Letters.initial("Łódź"))
+        assertEquals('S', Letters.initial("ßeta"))
     }
 
     @Test
@@ -71,5 +76,10 @@ class LettersTest {
         assertNull(IndexRail.Order.step(items, "search", false))
         assertNull(IndexRail.Order.step(items, "settings", true))
         assertNull(IndexRail.Order.step(items, "missing", true))
+    }
+
+    @Test
+    fun downFromTheStripWithNoRowsStays() {
+        assertEquals(At(Stop.STRIP), SearchRoute.vertical(At(Stop.STRIP), true, 0, hasQuery = false, letterChosen = false))
     }
 }

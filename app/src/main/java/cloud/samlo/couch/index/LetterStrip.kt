@@ -46,6 +46,7 @@ class LetterStrip(context: Context) : View(context) {
         strokeWidth = context.dpf(Focus.RING_W.toFloat())
     }
     private val cell = RectF()
+    private val labels = Letters.ALL.map { it.toString() }
 
     init {
         isFocusable = true
@@ -65,6 +66,13 @@ class LetterStrip(context: Context) : View(context) {
         val h = context.dpf(CELL_H.toFloat())
         val radius = context.dpf(Focus.ROW_RADIUS)
         val centre = (text.descent() + text.ascent()) / 2
+        if (hasFocus() && letter == null) {
+            // No letter chosen (an empty app list): the whole strip wears the ring.
+            stroke.color = Tokens.ring
+            cell.set(0f, 0f, width.toFloat(), height.toFloat())
+            cell.inset(stroke.strokeWidth / 2, stroke.strokeWidth / 2)
+            canvas.drawRoundRect(cell, radius, radius, stroke)
+        }
         Letters.ALL.forEachIndexed { i, c ->
             val x = (i % PER_ROW) * w
             val y = (i / PER_ROW) * context.dpf((CELL_H + ROW_GAP).toFloat())
@@ -84,7 +92,7 @@ class LetterStrip(context: Context) : View(context) {
                 c in present -> IndexTokens.pillText
                 else -> ABSENT
             }
-            canvas.drawText(c.toString(), x + w / 2, y + h / 2 - centre, text)
+            canvas.drawText(labels[i], x + w / 2, y + h / 2 - centre, text)
         }
     }
 

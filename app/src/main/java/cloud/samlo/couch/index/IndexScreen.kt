@@ -65,7 +65,7 @@ class IndexScreen(
     val topBar = IndexTopBar(activity, onUpdate)
     private val rail = IndexRail(activity, { openSearch() }, { pickInput() }, onSettings, { if (searchOpen) closeSearch() else returnTarget()?.requestFocus() })
     private val list = AppList(activity) { entry -> row(entry) }
-    private val search = SearchPanel(activity, images, { toRail().requestFocus() }, { entry, program -> preview(entry, program) }, { columnShown(false) }, { openFolder(it) })
+    private val search = SearchPanel(activity, images, { toRail().requestFocus() }, { entry, program, defer -> preview(entry, program, defer) }, { columnShown(false) }, { openFolder(it) })
     private val spotlight = Spotlight(activity)
     private val programs = FocusRow(activity).apply {
         gapDp = IndexTokens.CARD_GAP
@@ -506,12 +506,12 @@ class IndexScreen(
     private fun returnTarget(): View? = if (searchOpen) search.target() else selectedRow()
 
     /** A search result has focus: the right column shows its app, and its program when it has one. */
-    private fun preview(entry: IndexEntry, program: Tile?) {
+    private fun preview(entry: IndexEntry, program: Tile?, deferStrip: Boolean) {
         columnShown(true)
         selectedKey = entry.key
         list.rows().firstOrNull { it.entry.key == entry.key }?.let { list.select(it, inRow = false) }
-        // The result is already picked: its cards come at once rather than after the row's settle.
-        show(entry, deferStrip = false)
+        // A focused result's cards come at once; a typed query's first match settles like the list's rows.
+        show(entry, deferStrip)
         if (program != null) showProgram(entry, program)
     }
 

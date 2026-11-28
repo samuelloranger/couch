@@ -56,7 +56,7 @@ class SearchPanel(
     /** Left from the panel: the rail's current item takes focus. */
     private val onLeave: () -> Unit,
     /** A result has focus: the right column shows its app, and its program when it has one. */
-    private val onPreview: (IndexEntry, Tile?) -> Unit,
+    private val onPreview: (IndexEntry, Tile?, Boolean) -> Unit,
     /** The field, mic or strip has focus and nothing is chosen: the right column shows no app. */
     private val onNeutral: () -> Unit,
     /** A folder result is opened: the list comes back with it selected and focus moves into its apps. */
@@ -93,6 +93,7 @@ class SearchPanel(
     private val phone = ImageView(context).apply {
         setImageResource(R.drawable.ic_phone)
         setColorFilter(Tokens.textMuted)
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
     private val mic = FrameLayout(context).apply {
         isFocusable = true
@@ -109,6 +110,7 @@ class SearchPanel(
         addView(ImageView(context).apply {
             setImageResource(R.drawable.ic_mic)
             setColorFilter(IndexTokens.pillText)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }, LayoutParams(context.dp(MIC_ICON), context.dp(MIC_ICON), Gravity.CENTER))
         setOnClickListener { voice() }
     }
@@ -126,11 +128,14 @@ class SearchPanel(
     private var watchNext: List<Tile> = emptyList()
     /** False while the app list has the box: keystrokes and binds then do nothing. */
     private var shown = false
+    /** The first match the right column already shows for the typed query. */
+    private var previewed: String? = null
 
     init {
         val glyph = ImageView(context).apply {
             setImageResource(R.drawable.ic_rail_search)
             setColorFilter(Tokens.textMuted)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
         fieldBox.addView(glyph, LayoutParams(context.dp(FIELD_ICON), context.dp(FIELD_ICON), Gravity.CENTER_VERTICAL).apply {
             marginStart = context.dp(FIELD_PAD)
@@ -213,6 +218,9 @@ class SearchPanel(
     fun close() {
         // HOME or the search key can close the panel under the keyboard, which would stay up alone.
         field.hideKeyboard()
+        removeCallbacks(renderLater)
+        renderPending = false
+        previewed = null
         shown = false
         field.setText("")
         pick(null)
@@ -261,7 +269,10 @@ class SearchPanel(
             // OK on a letter goes on to its apps.
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER ->
                 if (focused === strip) {
-                    if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) rows.firstOrNull()?.requestFocus()
+                    if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                        flushRender()
+                        rows.firstOrNull()?.requestFocus()
+                    }
                     true
                 } else {
                     super.dispatchKeyEvent(event)
@@ -286,6 +297,7 @@ class SearchPanel(
                 focused === strip -> SearchRoute.At(SearchRoute.Stop.STRIP)
                 else -> SearchRoute.At(SearchRoute.Stop.ROW, rows.indexOfFirst { it === focused }.coerceAtLeast(0))
             }
+            flushRender()
             val to = SearchRoute.vertical(from, down, rows.size, hasQuery = hasQuery(), letterChosen = letter != null)
             when (to.stop) {
                 SearchRoute.Stop.FIELD -> field.requestFocus()
@@ -319,8 +331,34 @@ class SearchPanel(
     private fun stripStep(delta: Int): Boolean {
         val next = Letters.step(strip.present, if (delta == 0) null else letter, delta) ?: return false
         pick(next)
-        render()
+        announce(next)
+        // The strip repaints at once; the rows follow once the presses pause, so holding a key never rebuilds them per repeat.
+        removeCallbacks(renderLater)
+        renderPending = true
+        postDelayed(renderLater, RENDER_DELAY_MS)
         return true
+    }
+
+    private var renderPending = false
+    private val renderLater = Runnable {
+        renderPending = false
+        if (shown) render()
+    }
+
+    /** Lists the rows now when a strip step is still waiting to. */
+    private fun flushRender() {
+        if (!renderPending) return
+        renderPending = false
+        removeCallbacks(renderLater)
+        render()
+    }
+
+    private fun letterName(c: Char) = if (c == '#') context.getString(R.string.search_letter_other) else c.toString()
+
+    /** TalkBack hears the letter and how many apps it holds. */
+    private fun announce(c: Char) {
+        val n = entries.count { !it.continues && Letters.initial(it.app.label) == c }
+        strip.announceForAccessibility(context.resources.getQuantityString(R.plurals.search_letter_state, n, letterName(c), n))
     }
 
     private fun pick(c: Char?) {
@@ -334,7 +372,14 @@ class SearchPanel(
      */
     private fun syncColumn() {
         val first = rows.firstOrNull { it.entry != null }
-        if (hasQuery() && first?.entry != null && field.hasFocus()) onPreview(first.entry, first.program) else onNeutral()
+        if (hasQuery() && first?.entry != null && field.hasFocus()) {
+            // Another keystroke often leaves the same first match: its column is already filled.
+            if (first.key != previewed) onPreview(first.entry, first.program, true)
+            previewed = first.key
+        } else {
+            previewed = null
+            onNeutral()
+        }
     }
 
     /** Rebuilds the rows for the current query: the panel holds few, so a keystroke just re-lists them. */
@@ -351,13 +396,19 @@ class SearchPanel(
 
         val initial = letter
         if (query.isEmpty()) {
-            val apps = entries.filterNot { it.continues }
+            val matching = entries.filterNot { it.continues }
                 .filter { initial == null || Letters.initial(it.app.label) == initial }
-                .let { if (initial == null) it.take(HOME_APPS) else it }
+            val apps = matching.take(if (initial == null) HOME_APPS else LETTER_MAX)
             if (initial == null) {
                 section(context.getString(R.string.section_apps))
             } else {
-                section(context.getString(R.string.search_letter_header, initial) + " · " + apps.size)
+                section(
+                    if (initial == '#') {
+                        context.resources.getQuantityString(R.plurals.search_other_header, matching.size, matching.size)
+                    } else {
+                        context.resources.getQuantityString(R.plurals.search_letter_header, matching.size, initial, matching.size)
+                    },
+                )
             }
             apps.forEach { add(appRow(it, query)) }
         } else {
@@ -410,7 +461,7 @@ class SearchPanel(
         chosen = row
         rows.forEach { it.chosen = it === row }
         ensureVisible(row)
-        row.entry?.let { onPreview(it, row.program) } ?: onNeutral()
+        row.entry?.let { onPreview(it, row.program, false) } ?: onNeutral()
     }
 
     /** Glides the rows so [row] stays in the box; they fit most of the time, so nothing moves. */
@@ -485,6 +536,7 @@ class SearchPanel(
                 marginStart = context.dp(ROW_PAD)
             },
             top = context.dp(12),
+            bottom = context.dp(8),
         ))
     }
 
@@ -661,6 +713,10 @@ class SearchPanel(
         const val ROW_PAD = 11
         /** The empty query's list, a start in the list's own order rather than the whole index. */
         const val HOME_APPS = 20
+        /** Rows listed for one letter: a letter rarely holds more, and a held key must stay cheap. */
+        const val LETTER_MAX = 40
+        /** The strip's presses coalesce into one listing this long after the last. */
+        const val RENDER_DELAY_MS = 80L
         const val CONTINUE_MAX = 3
         /** White at 6%, as the list's selected row. */
         const val SELECTED = Focus.PLATE

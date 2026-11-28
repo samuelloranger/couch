@@ -61,7 +61,19 @@
     <string name="search_voice_unavailable">This TV has no voice search</string>
     <string name="search_tv_for">Search the TV for “%1$s”</string>
     <string name="search_nothing">No app named “%1$s”. Press down, then OK, to search the TV</string>
-    <string name="search_letter_header">Apps starting with %1$s</string>
+    <string name="search_letter_other">Other</string>
+    <plurals name="search_letter_header">
+        <item quantity="one">App starting with %1$s · %2$d</item>
+        <item quantity="other">Apps starting with %1$s · %2$d</item>
+    </plurals>
+    <plurals name="search_other_header">
+        <item quantity="one">Other app · %1$d</item>
+        <item quantity="other">Other apps · %1$d</item>
+    </plurals>
+    <plurals name="search_letter_state">
+        <item quantity="one">%1$s, %2$d app</item>
+        <item quantity="other">%1$s, %2$d apps</item>
+    </plurals>
     <string name="search_letters">Letters, A to Z</string>
 
     <!-- Card menus and reordering -->
