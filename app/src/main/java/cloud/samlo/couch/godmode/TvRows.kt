@@ -25,8 +25,8 @@ internal fun GodmodePage.tvRows() {
                 toast(ctx.str(R.string.putback_done))
             }
         }
-    }
-    o.link(ctx.str(R.string.kill_bg), ctx.str(R.string.kill_bg_help)) { closeBackground() }
+    }.needsShell()
+    o.link(ctx.str(R.string.kill_bg), ctx.str(R.string.kill_bg_help), gated { "" }) { closeBackground() }.needsShell()
     val limits = listOf(0, 30, 60, 120, 240).map { Option(if (it == 0) ctx.str(R.string.idle_close_off) else c.getString(R.string.idle_close_minutes, it), "$it") }
     o.choice(ctx.str(R.string.idle_close), ctx.str(R.string.idle_close_help), limits, { "${IdleClose.minutes(c)}" }) { IdleClose.set(c, it.toInt()) }
 }

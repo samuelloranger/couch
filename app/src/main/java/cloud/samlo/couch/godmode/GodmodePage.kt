@@ -1,6 +1,9 @@
 package cloud.samlo.couch.godmode
 
 import android.graphics.Typeface
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import android.view.View
 import android.widget.Toast
 import cloud.samlo.couch.R
@@ -43,7 +46,8 @@ class GodmodePage(internal val ctx: SettingsContext) : SettingsPage {
     override fun build() {
         Tokens.applyAccent(Tokens.GODMODE_ACCENT)
         ctx.layout.title.text = ctx.str(R.string.godmode_title)
-        ctx.layout.hint.text = ctx.str(R.string.godmode_hint)
+        ctx.layout.hint.text = warningLine()
+        o.mono = true
         o.header(ctx.str(R.string.godmode_shell_group))
         shellRow = o.link(ctx.str(R.string.shell_row), ctx.str(R.string.shell_row_help), { label() }) { connect() }
         adbCard(shellState)
@@ -53,11 +57,11 @@ class GodmodePage(internal val ctx: SettingsContext) : SettingsPage {
             ctx.activity.startActivity(SettingsActivity.intent(ctx.activity, DebloatPage.page))
         }
         lateinit var cache: OptionRow
-        cache = o.link(ctx.str(R.string.tool_cache), ctx.str(R.string.tool_cache_help), {
+        cache = o.link(ctx.str(R.string.tool_cache), ctx.str(R.string.tool_cache_help), gated {
             ctx.activity.getString(R.string.tool_cache_value, FreeCache.free(ctx.activity))
         }) {
             FreeCache.run(ctx.activity, engine) { cache.refresh() }
-        }
+        }.needsShell()
         toolRows()
         measureRows()
         o.header(ctx.str(R.string.couch_group))
@@ -71,6 +75,26 @@ class GodmodePage(internal val ctx: SettingsContext) : SettingsPage {
             Readouts.attach(ctx)
             readouts = true
         }
+    }
+
+    /** The warning above the list: an amber triangle in front, the sentence in the usual muted colour. */
+    private fun warningLine(): CharSequence = SpannableString("▲  " + ctx.str(R.string.godmode_hint)).apply {
+        setSpan(ForegroundColorSpan(Tokens.warning), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    }
+
+    /** Whether Couch can run shell-backed things now: the grant, or a connection this visit. */
+    internal fun shellReady() = TvSettings.canWrite(ctx.activity) || shellState == Engine.State.GRANTED
+
+    /** A value, or the same marker on every row that waits on the shell. */
+    internal fun gated(valueOf: () -> String): () -> String = { if (shellReady()) valueOf() else ctx.str(R.string.needs_shell) }
+
+    /** Like [gated], but a value the row has is always shown. */
+    internal fun gatedEmpty(valueOf: () -> String): () -> String = { Gating.value(shellReady(), valueOf(), ctx.str(R.string.needs_shell)) }
+
+    /** Dims the row's name until the shell is there, and says what OK will do. */
+    internal fun OptionRow.needsShell(): OptionRow = apply {
+        dimmed = { !shellReady() }
+        lockNote = ctx.str(R.string.needs_shell_hint)
     }
 
     /** Which build's grant check is current: an older one stops at its next tick. */

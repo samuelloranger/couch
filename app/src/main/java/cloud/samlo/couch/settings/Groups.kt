@@ -4,6 +4,7 @@ import cloud.samlo.couch.R
 import cloud.samlo.couch.data.Accents
 import cloud.samlo.couch.data.AppSource
 import cloud.samlo.couch.data.Fetcher
+import cloud.samlo.couch.godmode.GodmodePage
 import cloud.samlo.couch.update.UpdateCheck
 import cloud.samlo.couch.update.Versions
 
@@ -15,6 +16,7 @@ enum class Group(val title: Int, val icon: Int) {
     LOOK(R.string.group_look, R.drawable.ic_group_look),
     HOME(R.string.group_home, R.drawable.ic_group_home),
     CLOCK(R.string.group_clock, R.drawable.ic_group_clock),
+    CONNECTIONS(R.string.group_connections, R.drawable.ic_group_link),
     COUCH(R.string.group_system, R.drawable.ic_group_couch),
     ;
 
@@ -37,6 +39,10 @@ enum class Group(val title: Int, val icon: Int) {
                 ctx.str(if (config.clock24h) R.string.summary_clock_24 else R.string.summary_clock_12),
                 ctx.str(if (config.weather) R.string.summary_weather_on else R.string.summary_weather_off),
             )
+            CONNECTIONS -> {
+                val off = Setup.items.count { !it.isOn(c) }
+                listOf(if (off == 0) ctx.str(R.string.summary_permissions_on) else c.resources.getQuantityString(R.plurals.setup_missing, off, off))
+            }
             COUCH -> {
                 val update = UpdateCheck(c, Fetcher(c)).pending(config)
                 listOf(update?.let { c.getString(R.string.summary_update, it.version) } ?: c.getString(R.string.summary_version, Versions.installed(c)))
@@ -50,7 +56,8 @@ enum class Group(val title: Int, val icon: Int) {
             SettingsActivity.PAGE_CHANNELS, SettingsActivity.PAGE_APPS, SettingsActivity.PAGE_INPUTS,
             SettingsActivity.PAGE_HOME_ASSISTANT,
             -> HOME
-            SettingsActivity.PAGE_ACCESS, SettingsActivity.PAGE_TVS, SettingsActivity.PAGE_PHONE, RemotePage.PAGE -> COUCH
+            SettingsActivity.PAGE_ACCESS, SettingsActivity.PAGE_TVS, SettingsActivity.PAGE_PHONE, RemotePage.PAGE -> CONNECTIONS
+            GodmodePage.page -> COUCH
             else -> null
         }
     }

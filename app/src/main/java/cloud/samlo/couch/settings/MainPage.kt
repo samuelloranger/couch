@@ -1,77 +1,84 @@
 package cloud.samlo.couch.settings
 
-import cloud.samlo.couch.ui.Fonts
 import android.content.Intent
-import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
-import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.provider.Settings
 import android.text.format.DateFormat
-import android.widget.LinearLayout
-import android.widget.TextView
 import android.widget.Toast
 import cloud.samlo.couch.R
 import cloud.samlo.couch.data.Accents
 import cloud.samlo.couch.data.Config
 import cloud.samlo.couch.data.Fetcher
+import cloud.samlo.couch.data.InputSource
+import cloud.samlo.couch.data.WallpaperLibrary
 import cloud.samlo.couch.data.startSafely
 import cloud.samlo.couch.godmode.GodmodePage
 import cloud.samlo.couch.godmode.PRESSES
 import cloud.samlo.couch.godmode.Unlock
 import cloud.samlo.couch.sync.Sync
 import cloud.samlo.couch.ui.Tokens
-import cloud.samlo.couch.ui.Type
-import cloud.samlo.couch.ui.accentChip
-import cloud.samlo.couch.ui.dp
-import cloud.samlo.couch.ui.plainChip
 import cloud.samlo.couch.update.Installer
 import cloud.samlo.couch.update.UpdateCheck
 import cloud.samlo.couch.update.Versions
 import kotlin.concurrent.thread
 
 /**
- * "Customize": the groups down the left, the focused group's options on the right. Up and down
- * the rail switch groups, Right or OK steps into the options, and Back or Left (on a row that
- * doesn't use it) steps out again. Left/right changes a value in place, OK cycles or opens it, and
- * the focused row explains itself. Rows that only matter for another setting sit indented under
- * it and show only when they apply.
+ * "Customize": the groups as icons down the left, the focused group's options as a list, and the
+ * focused option drawn large in a detail column. Up and down the rail switch groups, Right or OK
+ * steps into the list, and Back or Left (on a row whose value Left doesn't step) returns to the
+ * group. Left/right changes a value in place without wrapping, OK cycles or opens it, and the
+ * focused row explains itself in the detail column. Rows that only matter for another setting sit
+ * indented under it and show only when they apply.
  */
 class MainPage(private val ctx: SettingsContext) : SettingsPage {
     private val o = ctx.options
     private val config get() = ctx.config
-    private val rail = Rail(ctx, focusable = true)
+    private val rail = Rail(ctx)
     private var current = Group.LOOK
 
-    /** How many accesses were off at the last build, so a grant on return updates the warning. */
-    private var off = 0
-
     override fun build() {
-        off = offCount()
-        rail.build(current, if (off > 0) missingWarning() else null)
-        rail.listen(onFocus = { if (it != current) show(it) }, onEnter = ::enter)
+        rail.build(current)
+        rail.listen(onFocus = {
+            ctx.layout.keys.setText(R.string.keys_rail)
+            if (it != current) show(it)
+        }, onEnter = ::enter)
+        ctx.layout.keys.setText(R.string.keys_rail)
+        loadGalleryCount()
         // A saved change shows at once in its group's line; the other lines can't have changed.
-        o.onSave = { rail.refresh(current) }
+        o.onSave = ::summarize
         show(current)
+        warnings()
     }
 
     override fun focusStart() = rail.item(current).requestFocus()
 
-    /** Back from another screen: show what changed, and redo the warning once a grant changed it. */
+    /** Back from another screen: show what changed, including a permission granted meanwhile. */
     override fun onResume() {
         // The page just closed saved its own copy; saving this one as it was would undo that.
         ctx.config = Config.load(ctx.files.dir)
-        if (off == offCount()) {
-            o.rows().forEach { it.refresh() }
-            if (current == Group.COUCH) showUpdate?.invoke()
-            rail.refresh()
-            return
+        o.rows().forEach { it.refresh() }
+        if (current == Group.COUCH) showUpdate?.invoke()
+        summarize()
+        warnings()
+        loadGalleryCount()
+    }
+
+    /** The image count is read off the UI thread and kept: rows read the kept text, so a restyle never touches disk. */
+    private var galleryText = ""
+
+    private fun loadGalleryCount() {
+        val activity = ctx.activity
+        val dir = ctx.files.dir ?: return
+        thread(name = "gallery-count") {
+            val n = runCatching { WallpaperLibrary(dir).entries().size }.getOrDefault(0)
+            val text = if (n == 0) "" else activity.resources.getQuantityString(R.plurals.gallery_count, n, n)
+            activity.runOnUiThread {
+                if (activity.isDestroyed || text == galleryText) return@runOnUiThread
+                galleryText = text
+                o.rows().forEach { it.refresh() }
+            }
         }
-        val inPage = inPage()
-        val focus = (ctx.activity.currentFocus as? OptionRow)?.label?.text?.toString()
-        build()
-        // Only the update buttons are focusable without being rows; Check now is always there.
-        if (inPage && focus == null) checkNowButton?.requestFocus() else if (inPage) refocus(focus) else focusStart()
     }
 
     /** A Back press that started in the options; its repeats and release are swallowed too. */
@@ -97,47 +104,49 @@ class MainPage(private val ctx: SettingsContext) : SettingsPage {
         o.rows().firstOrNull()?.requestFocus()
     }
 
-    /** Fills the page on the right with [group]'s options. */
+    /** Fills the list on the right with [group]'s options. */
     private fun show(group: Group) {
         current = group
         rail.select(group)
-        ctx.layout.list.removeAllViews()
+        ctx.layout.clear()
         ctx.layout.title.text = ctx.str(group.title)
-        // No hint here: the options start level with the first group in the rail.
-        ctx.layout.hint.visibility = View.GONE
-        ctx.layout.title.setPadding(ctx.activity.dp(20), 0, 0, ctx.activity.dp(20))
+        summarize()
         when (group) {
             Group.LOOK -> look()
             Group.HOME -> home()
             Group.CLOCK -> clock()
+            Group.CONNECTIONS -> connections()
             Group.COUCH -> system()
         }
         // Left from a row that doesn't use it goes back to this group, not to whichever is nearest.
         val back = rail.item(group).id
         val all = o.rows()
         all.forEach { it.nextFocusLeftId = back }
-        all.firstOrNull()?.let { it.nextFocusUpId = it.id }
+        all.firstOrNull()?.let {
+            it.nextFocusUpId = it.id
+            // The detail column starts on the group's first option, so it never sits empty.
+            ctx.layout.describe(it)
+        }
         all.lastOrNull()?.let { if (it.nextFocusDownId == View.NO_ID) it.nextFocusDownId = it.id }
     }
 
-    private fun offCount() = Setup.items.count { !it.isOn(ctx.activity) }
-
-    /** A line above the groups while an access is missing; it opens the permissions page. */
-    private fun missingWarning(): RailItem {
-        val missing = Setup.items.filterNot { it.isOn(ctx.activity) }
-        return RailItem(ctx.activity, R.drawable.ic_group_warning, ctx.activity.resources.getQuantityString(R.plurals.setup_missing, missing.size, missing.size)).apply {
-            summary.text = missing.joinToString(", ") { ctx.str(it.title) }
-            isFocusable = true
-            warn()
-            setOnClickListener { open(SettingsActivity.PAGE_ACCESS) }
-        }
+    /** How the open group is set, under its name; amber while a permission it holds is off. */
+    private fun summarize() {
+        ctx.layout.hint.text = current.summary(ctx)
+        ctx.layout.hint.setTextColor(if (current == Group.CONNECTIONS && permissionsOff() > 0) Tokens.warning else Tokens.textMuted)
     }
+
+    /** The amber dot on the group that holds the permissions. */
+    private fun warnings() = rail.badge(Group.CONNECTIONS, permissionsOff() > 0)
+
+    private fun permissionsOff() = Setup.items.count { !it.isOn(ctx.activity) }
 
     /** The accent, and ambient mode with the wallpaper it shows: Index has no other wallpaper. */
     private fun look() {
         o.swatches(
             ctx.str(R.string.accent), ctx.str(R.string.accent_help),
             Accents.all.map { it.hex },
+            Accents.all.map { ctx.str(it.label) },
             { config.accent },
             {
                 config.accent = it
@@ -179,7 +188,7 @@ class MainPage(private val ctx: SettingsContext) : SettingsPage {
                 if (was != (it == REDDIT)) rebuild(ctx.str(R.string.wallpaper_source))
             },
         )
-        o.link(ctx.str(R.string.gallery_title), ctx.str(R.string.gallery_help)) {
+        o.page(ctx.str(R.string.gallery_title), ctx.str(R.string.gallery_help), { galleryText }) {
             ctx.activity.startActivity(android.content.Intent(ctx.activity, WallpaperGalleryActivity::class.java))
         }
         if (config.wallpaper != REDDIT) return
@@ -208,9 +217,12 @@ class MainPage(private val ctx: SettingsContext) : SettingsPage {
         o.toggle(ctx.str(R.string.continue_watching), ctx.str(R.string.continue_watching_help), { config.continueWatching }, { config.continueWatching = it })
         o.page(ctx.str(R.string.settings_channels), ctx.str(R.string.settings_channels_help)) { open(SettingsActivity.PAGE_CHANNELS) }
         o.page(ctx.str(R.string.settings_visibility), ctx.str(R.string.settings_visibility_help)) { open(SettingsActivity.PAGE_APPS) }
-        o.page(ctx.str(R.string.settings_inputs), ctx.str(R.string.settings_inputs_help)) { open(SettingsActivity.PAGE_INPUTS) }
+        o.page(ctx.str(R.string.settings_inputs), ctx.str(R.string.settings_inputs_help), { inputsValue() }) { open(SettingsActivity.PAGE_INPUTS) }
         o.page(ctx.str(R.string.hass_title), ctx.str(R.string.hass_help), { homeAssistantValue() }) { open(SettingsActivity.PAGE_HOME_ASSISTANT) }
     }
+
+    private fun inputsValue(): String =
+        if (InputSource.all(ctx.activity, config).isEmpty()) ctx.str(R.string.inputs_none) else ""
 
     private fun homeAssistantValue(): String = when {
         config.homeAssistantUrl.isBlank() -> ctx.str(R.string.hass_not_connected)
@@ -236,7 +248,8 @@ class MainPage(private val ctx: SettingsContext) : SettingsPage {
         }
     }
 
-    private fun system() {
+    /** Where Couch is allowed things and what it talks to. */
+    private fun connections() {
         o.page(ctx.str(R.string.group_setup), ctx.str(R.string.setup_page_help), { accessValue() }) { open(SettingsActivity.PAGE_ACCESS) }
         o.page(ctx.str(R.string.settings_tvs), ctx.str(R.string.settings_tvs_help), { ctx.str(if (config.syncEnabled) R.string.yes else R.string.no) }) {
             open(SettingsActivity.PAGE_TVS)
@@ -245,6 +258,10 @@ class MainPage(private val ctx: SettingsContext) : SettingsPage {
         o.page(ctx.str(R.string.remote_title), ctx.str(R.string.remote_link_help), { ctx.str(if (config.remoteButtons) R.string.yes else R.string.no) }) {
             open(RemotePage.PAGE)
         }
+    }
+
+    /** The app itself: its version, updates, and the way out to Android. */
+    private fun system() {
         about()
         if (config.godmode) godmodeRow()
         o.leaves(ctx.str(R.string.android_settings), ctx.str(R.string.android_settings_help)) {
@@ -271,43 +288,21 @@ class MainPage(private val ctx: SettingsContext) : SettingsPage {
     /** True while the manual check runs; kept here so the status says so after switching groups. */
     private var checking = false
 
-    /** Brings the update status and buttons up to date; null until the Couch group was shown. */
+    /** Brings the update status and rows up to date; null until the Couch group was shown. */
     private var showUpdate: (() -> Unit)? = null
-    private var checkNowButton: View? = null
 
-    /** Rawkoon TV's layout: the daily check, then what the last check found, then Check now and Install. */
+    /** The daily check, Check now (its status is what the detail column says), and Install once one is found. */
     private fun updates() {
         o.header(ctx.str(R.string.updates_header))
-        val toggle = o.toggle(ctx.str(R.string.check_updates), ctx.str(R.string.check_updates_help), { config.checkUpdates }, { config.checkUpdates = it })
         val activity = ctx.activity
         val fetcher = Fetcher(activity)
         val check = UpdateCheck(activity, fetcher)
-        val status = TextView(activity).apply {
-            textSize = Type.LABEL
-            typeface = Fonts.hanken(activity, 500)
-            setTextColor(Tokens.textMuted)
-            setPadding(activity.dp(20), activity.dp(6), activity.dp(20), activity.dp(10))
-        }
-        val checkNow = pill(ctx.str(R.string.update_check_now), accent = false)
-        val install = pill("", accent = true)
-        // The buttons end the page: Down stays put, Left from Check now goes back to the rail like a row.
-        toggle.nextFocusDownId = checkNow.id
-        checkNow.nextFocusLeftId = rail.item(Group.COUCH).id
-        listOf(checkNow, install).forEach { it.nextFocusDownId = it.id }
-        val buttons = LinearLayout(activity).apply {
-            orientation = LinearLayout.HORIZONTAL
-            addView(checkNow, LinearLayout.LayoutParams(WRAP_CONTENT, activity.dp(44)))
-            addView(install, LinearLayout.LayoutParams(WRAP_CONTENT, activity.dp(44)).apply { marginStart = activity.dp(12) })
-        }
-        ctx.layout.list.addView(status)
-        ctx.layout.list.addView(buttons, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
-            marginStart = activity.dp(20)
-            bottomMargin = activity.dp(8)
-        })
-        val show = {
+        lateinit var checkNow: OptionRow
+        lateinit var install: OptionRow
+        val status = {
             val found = check.found()
             val date = { DateFormat.getMediumDateFormat(activity).format(check.checkedAt) }
-            status.text = when {
+            when {
                 checking -> ctx.str(R.string.update_checking)
                 Installer.running -> ctx.str(R.string.update_downloading)
                 found != null -> activity.getString(R.string.update_available, found.version)
@@ -315,20 +310,11 @@ class MainPage(private val ctx: SettingsContext) : SettingsPage {
                 check.failed -> activity.getString(R.string.update_unreachable, date())
                 else -> activity.getString(R.string.update_current, date())
             }
-            val offer = found != null && !Installer.running
-            // Focus would otherwise fall to whatever Android finds once the button is gone.
-            if (!offer && install.hasFocus()) checkNow.requestFocus()
-            install.visibility = if (offer) View.VISIBLE else View.GONE
-            found?.let { install.text = activity.getString(R.string.update_install, it.version) }
-            rail.refresh(Group.COUCH)
         }
-        showUpdate = show
-        checkNowButton = checkNow
-        show()
-        checkNow.setOnClickListener {
-            if (checking || Installer.running) return@setOnClickListener
+        checkNow = o.link(ctx.str(R.string.update_check_now), status()) {
+            if (checking || Installer.running) return@link
             checking = true
-            show()
+            showUpdate?.invoke()
             thread(name = "update-check") {
                 try {
                     check.refresh(config, force = true)
@@ -340,28 +326,29 @@ class MainPage(private val ctx: SettingsContext) : SettingsPage {
                 }
             }
         }
-        install.setOnClickListener {
-            val found = check.found() ?: return@setOnClickListener
+        o.toggle(ctx.str(R.string.check_updates), ctx.str(R.string.check_updates_help), { config.checkUpdates }, { config.checkUpdates = it })
+        install = o.link(activity.getString(R.string.update_install, check.found()?.version.orEmpty()), "") {
+            val found = check.found() ?: return@link
             Installer(activity, fetcher).install(found) { message ->
                 message?.let { Toast.makeText(activity, it, Toast.LENGTH_LONG).show() }
                 if (!activity.isDestroyed) showUpdate?.invoke()
             }
-            show()
+            showUpdate?.invoke()
         }
-    }
-
-    /** A pill like the home screen's Update chip; [accent] marks the main action. */
-    private fun pill(text: String, accent: Boolean) = TextView(ctx.activity).apply {
-        this.text = text
-        textSize = Type.BODY
-        typeface = Fonts.hanken(ctx.activity, 500)
-        gravity = Gravity.CENTER
-        id = View.generateViewId()
-        isFocusable = true
-        isClickable = true
-        setTextColor(if (accent) Tokens.accent else Tokens.textPrimary)
-        background = if (accent) accentChip(ctx.activity) else plainChip(ctx.activity)
-        setPadding(ctx.activity.dp(20), 0, ctx.activity.dp(20), 0)
+        val show = {
+            val found = check.found()
+            checkNow.helpText = status()
+            val offer = found != null && !Installer.running
+            // Focus would otherwise fall to whatever Android finds once the row is gone.
+            if (!offer && install.hasFocus()) checkNow.requestFocus()
+            install.visibility = if (offer) View.VISIBLE else View.GONE
+            found?.let { install.label.text = activity.getString(R.string.update_install, it.version) }
+            install.helpText = ""
+            checkNow.refresh()
+            summarize()
+        }
+        showUpdate = show
+        show()
     }
 
     /** The installed version; OK installs a newer one when the last daily check found it. */

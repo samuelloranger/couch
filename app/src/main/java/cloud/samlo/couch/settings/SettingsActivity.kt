@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
+import android.view.View
+import cloud.samlo.couch.R
 import cloud.samlo.couch.data.Config
 import cloud.samlo.couch.data.UserFiles
 import cloud.samlo.couch.debloat.DebloatPage
@@ -25,9 +27,9 @@ class SettingsActivity : Activity() {
         val config = Config.load(files.dir)
         Tokens.applyAccent(config.accent)
         val name = intent.getStringExtra(EXTRA_PAGE)
-        // The main page and the pages inside its groups show the groups down the left.
+        // Only Customize itself has the groups beside it; a page inside one is a full page with a breadcrumb.
         val group = Group.of(name)
-        layout = SettingsLayout(this, withRail = name == null || group != null)
+        layout = SettingsLayout(this, withRail = name == null)
         val ctx = SettingsContext(this, files, layout, config)
         page = when (name) {
             PAGE_CHANNELS -> ChannelsPage(ctx)
@@ -44,7 +46,11 @@ class SettingsActivity : Activity() {
         }
         setContentView(layout.root)
         page.build()
-        group?.let { Rail(ctx, focusable = false).build(it) }
+        if (!layout.withRail) {
+            val parent = group?.let { getString(it.title) } ?: getString(R.string.settings_title)
+            layout.breadcrumb.text = group?.let { getString(R.string.breadcrumb, getString(R.string.settings_title), parent) } ?: getString(R.string.settings_title)
+            layout.keys.text = getString(R.string.keys_page, parent)
+        }
         layout.list.post { if (!page.focusStart()) layout.items().firstOrNull { it.isFocusable }?.requestFocus() }
     }
 
@@ -69,7 +75,21 @@ class SettingsActivity : Activity() {
         if (::page.isInitialized) page.onResume()
     }
 
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean = page.consumesKey(event) || super.dispatchKeyEvent(event)
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (page.consumesKey(event)) return true
+        if (!layout.withRail && event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT && event.action == KeyEvent.ACTION_DOWN) {
+            // On a page Left is Back, unless a row steps its value with it or something sits to the left.
+            val focus = currentFocus
+            val consumed = (focus as? OptionRow)?.consumesLeft?.invoke() == true
+            val neighbour = focus?.focusSearch(View.FOCUS_LEFT)?.takeIf { it !== focus }
+            when (Stepping.left(consumed, neighbour != null, event.repeatCount)) {
+                Stepping.Left.BACK -> finish().let { return true }
+                Stepping.Left.SWALLOW -> return true
+                Stepping.Left.PASS -> Unit
+            }
+        }
+        return super.dispatchKeyEvent(event)
+    }
 
     companion object {
         private const val EXTRA_PAGE = "page"

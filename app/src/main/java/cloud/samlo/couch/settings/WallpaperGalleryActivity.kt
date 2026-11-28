@@ -1,6 +1,5 @@
 package cloud.samlo.couch.settings
 
-import cloud.samlo.couch.ui.Fonts
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ActivityNotFoundException
@@ -12,11 +11,9 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import cloud.samlo.couch.R
@@ -32,6 +29,10 @@ import cloud.samlo.couch.index.IndexText
 import cloud.samlo.couch.phone.HomeReload
 import cloud.samlo.couch.phone.Phones
 import cloud.samlo.couch.ui.Card
+import cloud.samlo.couch.ui.Fonts
+import cloud.samlo.couch.ui.accentChip
+import cloud.samlo.couch.ui.dpf
+import cloud.samlo.couch.ui.plainChip
 import cloud.samlo.couch.ui.Popover
 import cloud.samlo.couch.ui.Tokens
 import cloud.samlo.couch.ui.Type
@@ -50,8 +51,11 @@ class WallpaperGalleryActivity : Activity() {
     private val files by lazy { UserFiles(this) }
     private val images by lazy { Images(this, Fetcher(this)) }
     private lateinit var screen: FrameLayout
+    private lateinit var frame: SettingsLayout
     private lateinit var grid: LinearLayout
-    private lateinit var hint: TextView
+    private lateinit var status: TextView
+    private lateinit var add: TextView
+    private lateinit var useMine: TextView
     private var adding = false
     /** The full-screen image showing, the thumbnail it came from, and the thumbnail whose actions are open. */
     private var preview: FrameLayout? = null
@@ -61,31 +65,33 @@ class WallpaperGalleryActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Tokens.applyAccent(Config.load(files.dir).accent)
+        // The same frame as Customize's pages: breadcrumb, title and hint, the list, a key hint.
+        frame = SettingsLayout(this)
+        frame.useDescription(false)
+        frame.columnWidth(864)
+        frame.breadcrumb.text = getString(R.string.breadcrumb, getString(R.string.settings_title), getString(R.string.group_look))
+        frame.title.setText(R.string.gallery_title)
+        frame.hint.setText(R.string.gallery_help)
+        frame.keys.text = getString(R.string.gallery_keys, getString(R.string.group_look))
         grid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
-        hint = TextView(this).apply {
-            setText(R.string.gallery_help); textSize = Type.LABEL; typeface = Fonts.hanken(this@WallpaperGalleryActivity, 500); setTextColor(Tokens.textMuted)
-            setPadding(0, dp(8), 0, dp(16))
+        add = chip(R.string.gallery_add, accent = true) { pick() }
+        useMine = chip(R.string.gallery_use_mine, accent = false) { if (useMineReason == 0) use() else toast(useMineReason) }
+        status = TextView(this).apply {
+            textSize = Type.LABEL; typeface = Fonts.hanken(this@WallpaperGalleryActivity, 500); setTextColor(Tokens.textMuted)
         }
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(0xFF0B0F0E.toInt())
-            setPadding(dp(Tokens.OVERSCAN_H), dp(Tokens.OVERSCAN_V), dp(Tokens.OVERSCAN_H), 0)
-            addView(TextView(this@WallpaperGalleryActivity).apply {
-                setText(R.string.gallery_title); textSize = Type.TITLE; typeface = Fonts.hanken(this@WallpaperGalleryActivity, 600); setTextColor(Tokens.textPrimary)
-            })
-            addView(LinearLayout(this@WallpaperGalleryActivity).apply {
-                addView(action(R.string.gallery_add) { pick() })
-                addView(action(R.string.gallery_use) { use() })
-                addView(action(R.string.gallery_refresh) { load() })
-            })
-            addView(hint)
-            addView(ScrollView(this@WallpaperGalleryActivity).apply {
-                clipChildren = false; isVerticalScrollBarEnabled = false; addView(grid)
-            }, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
-        }
+        frame.list.clipChildren = false
+        frame.list.addView(LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(4), 0, dp(16))
+            addView(add, LinearLayout.LayoutParams(WRAP_CONTENT, dp(40)))
+            addView(useMine, LinearLayout.LayoutParams(WRAP_CONTENT, dp(40)).apply { marginStart = dp(12) })
+            addView(status, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(20) })
+        })
+        frame.list.addView(grid)
         // A plain frame over the whole screen, so a preview covers the gallery without a dialog.
-        screen = FrameLayout(this).apply { addView(root, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT)) }
+        screen = FrameLayout(this).apply { addView(frame.root, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT)) }
         setContentView(screen)
+        add.requestFocus()
     }
 
     override fun onResume() {
@@ -105,8 +111,18 @@ class WallpaperGalleryActivity : Activity() {
         if (preview != null) closePreview() else super.onBackPressed()
     }
 
-    private fun action(label: Int, click: () -> Unit) = Button(this).apply {
-        setText(label); textSize = Type.LABEL; typeface = Fonts.hanken(this@WallpaperGalleryActivity, 500); isAllCaps = false; setOnClickListener { click() }
+    /** Pills like the update chip on the home screen: the accent one is the main action. */
+    private fun chip(label: Int, accent: Boolean, click: () -> Unit) = TextView(this).apply {
+        setText(label)
+        textSize = Type.BODY
+        typeface = Fonts.hanken(this@WallpaperGalleryActivity, 500)
+        gravity = Gravity.CENTER
+        isFocusable = true
+        isClickable = true
+        setTextColor(if (accent) Tokens.accent else Tokens.textPrimary)
+        background = if (accent) accentChip(this@WallpaperGalleryActivity) else plainChip(this@WallpaperGalleryActivity)
+        setPadding(dp(20), 0, dp(20), 0)
+        setOnClickListener { click() }
     }
 
     /** Ambient mode takes the whole folder, so this picks the source, as the toolbar's button does. */
@@ -114,6 +130,57 @@ class WallpaperGalleryActivity : Activity() {
         Config.load(files.dir).apply { wallpaper = "custom" }.save(files.dir)
         Phones.configChanged(Config.load(files.dir))
         toast(R.string.gallery_selected)
+        showStatus(hasImages)
+    }
+
+    private var hasImages = false
+
+    /** Why "Use my images" can't run now (a string resource), or 0 when it can. */
+    private var useMineReason = R.string.gallery_use_none
+
+    /** Which source ambient mode shows now, and whether switching to the images is possible. */
+    private fun showStatus(images: Boolean) {
+        hasImages = images
+        val source = Config.load(files.dir).wallpaper
+        val label = getString(when (source) {
+            "reddit" -> R.string.wallpaper_reddit
+            "gradient" -> R.string.wallpaper_gradient
+            "custom" -> R.string.wallpaper_custom
+            else -> R.string.wallpaper_daily
+        })
+        status.text = getString(R.string.gallery_status, label)
+        // Nothing to switch to without an image, or when the images are already the source.
+        val enabled = images && source != "custom"
+        // Still focusable when there is nothing to switch to: OK says why instead of doing nothing.
+        useMine.alpha = if (enabled) 1f else DISABLED
+        useMineReason = if (enabled) 0 else if (!images) R.string.gallery_use_none else R.string.gallery_use_already
+    }
+
+    /** What to do with no images: lead with the phone, then the file picker. */
+    private fun emptyCard(): View = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        setPadding(dp(32), dp(24), dp(32), dp(24))
+        background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dpf(12f); setColor(Tokens.surface) }
+        addView(LinearLayout(this@WallpaperGalleryActivity).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(TextView(this@WallpaperGalleryActivity).apply {
+                setText(R.string.gallery_empty_title); textSize = Type.HEADING; typeface = Fonts.hanken(this@WallpaperGalleryActivity, 500); setTextColor(Tokens.textPrimary)
+            })
+            addView(TextView(this@WallpaperGalleryActivity).apply {
+                setText(R.string.gallery_empty_body); textSize = Type.BODY; typeface = Fonts.hanken(this@WallpaperGalleryActivity, 500); setTextColor(Tokens.textMuted)
+                setLineSpacing(0f, 1.2f)
+            }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8) })
+        }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        addView(LinearLayout(this@WallpaperGalleryActivity).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(TextView(this@WallpaperGalleryActivity).apply {
+                setText(R.string.gallery_phone_title); textSize = Type.BODY; typeface = Fonts.hanken(this@WallpaperGalleryActivity, 600); setTextColor(Tokens.textPrimary)
+            })
+            addView(TextView(this@WallpaperGalleryActivity).apply {
+                setText(R.string.gallery_phone_body); textSize = Type.LABEL; typeface = Fonts.hanken(this@WallpaperGalleryActivity, 500); setTextColor(Tokens.textMuted)
+                setLineSpacing(0f, 1.2f)
+            }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8) })
+        }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = dp(32) })
     }
 
     private fun load() {
@@ -123,7 +190,10 @@ class WallpaperGalleryActivity : Activity() {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 grid.removeAllViews()
-                hint.setText(if (entries == null) R.string.gallery_failed else if (entries.isEmpty()) R.string.gallery_empty else R.string.gallery_help)
+                frame.hint.setText(if (entries == null) R.string.gallery_failed else R.string.gallery_help)
+                showStatus(!entries.isNullOrEmpty())
+                // The card explains the empty gallery; once there is an image it steps aside.
+                if (entries != null && entries.isEmpty()) grid.addView(emptyCard(), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
                 entries.orEmpty().chunked(3).forEach { chunk ->
                     val row = LinearLayout(this).apply { clipChildren = false }
                     chunk.forEach { entry ->
@@ -232,7 +302,7 @@ class WallpaperGalleryActivity : Activity() {
         if (requestCode != PICK || resultCode != RESULT_OK) return
         val uri = data?.data ?: return
         adding = true
-        hint.setText(R.string.gallery_importing)
+        frame.hint.setText(R.string.gallery_importing)
         worker.execute {
             val ok = runCatching {
                 // Some document providers do not know the length: bound the stream ourselves.
@@ -273,6 +343,7 @@ class WallpaperGalleryActivity : Activity() {
     private fun toast(label: Int) = Toast.makeText(this, label, Toast.LENGTH_LONG).show()
     private companion object {
         const val PICK = 801
+        const val DISABLED = 0.45f
         /** Wide enough for the second-press delete warning, in either language. */
         const val GALLERY_PANEL_W = 260
     }

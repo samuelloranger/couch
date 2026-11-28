@@ -51,9 +51,10 @@ class HomeAssistantPage(private val ctx: SettingsContext) : SettingsPage {
         ctx.layout.title.text = ctx.str(R.string.hass_title)
         ctx.layout.hint.text = ctx.str(R.string.hass_hint)
         val connected = hass.connected(url)
+        status(connected)
         o.header(ctx.str(R.string.hass_connection))
         lateinit var connect: OptionRow
-        connect = o.link(ctx.str(R.string.hass_connect), ctx.str(R.string.hass_connect_help), { if (connected) url else ctx.str(R.string.hass_not_connected) }) {
+        connect = o.link(ctx.str(R.string.hass_connect), ctx.str(R.string.hass_connect_help), { if (connected) url else "" }) {
             openLink(connect)
         }
         if (!connected) return
@@ -88,6 +89,23 @@ class HomeAssistantPage(private val ctx: SettingsContext) : SettingsPage {
             o.header(ctx.str(R.string.hass_appliances))
             list.forEach { deviceRow(it.id, it) }
         }
+    }
+
+    /** The connection state as a chip at the top right, in the warning colour until connected. */
+    private fun status(connected: Boolean) {
+        val c = ctx.activity
+        ctx.layout.headerActions.removeAllViews()
+        ctx.layout.headerActions.addView(TextView(c).apply {
+            setText(if (connected) R.string.hass_connected else R.string.hass_not_connected)
+            textSize = Type.LABEL
+            typeface = Fonts.hanken(c, 600)
+            setTextColor(if (connected) Tokens.accent else Tokens.warning)
+            setPadding(c.dp(14), c.dp(6), c.dp(14), c.dp(6))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = c.dp(16).toFloat()
+                setStroke(c.dp(1), if (connected) Tokens.accent else Tokens.warning)
+            }
+        })
     }
 
     private fun deviceRow(id: String, d: HassDevice?) {
