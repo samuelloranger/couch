@@ -9,12 +9,12 @@
   <a href="https://github.com/samuelloranger/couch/actions/workflows/ci.yml"><img src="https://github.com/samuelloranger/couch/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License: GPL-3.0" /></a>
   <img src="https://img.shields.io/badge/Android%20TV%20%C2%B7%20Google%20TV%20%C2%B7%20Fire%20TV-9%2B-34D399?logo=androidtv&logoColor=white" alt="Android TV, Google TV and Fire TV, Android 9+" />
-  <img src="https://img.shields.io/badge/APK-a%20few%20hundred%20KB-111715" alt="APK of a few hundred KB" />
+  <img src="https://img.shields.io/badge/APK-under%201.3%20MB-111715" alt="APK under 1.3 MB" />
   <a href="https://buymeacoffee.com/samlo122"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=black" alt="Buy me a coffee" /></a>
 </p>
 
 A light, fast home screen for Android TV, built for TVs whose chips struggle with the stock
-launcher. Plain Android Views, no AndroidX, no Compose, no tracking: the APK is a few hundred KB.
+launcher. Plain Android Views, no AndroidX, no Compose, no tracking: the APK is under 1.3 MB.
 
 Runs on Android TV, Google TV and Fire TV, on Android 9 or later. On each, the HOME button can open
 Couch instead of the stock home screen.
