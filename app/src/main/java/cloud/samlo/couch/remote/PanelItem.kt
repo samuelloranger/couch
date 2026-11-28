@@ -21,6 +21,8 @@ class PanelItem(
     val dimmed: Boolean = false,
     val keepOpen: Boolean = false,
     val detail: () -> String? = { null },
+    /** A number setting's place between its ends, 0 to 1, for the bar beside its value. */
+    val fraction: () -> Float? = { null },
     val adjust: ((Context, Int) -> Unit)? = null,
     /** Starts adjusting with Left and Right; false when this item can't be adjusted now. */
     val hold: (() -> Boolean)? = null,
@@ -33,11 +35,17 @@ class PanelItem(
         class App(val bitmap: Bitmap?) : Icon()
         class Glyph(val res: Int) : Icon()
 
+        /** Nothing but the label, for a line that only says something ("Loading..."). */
+        object None : Icon()
+
         /** A Home Assistant device, drawn as it is now. */
         class Home(val id: String, val state: () -> HassDevice?, val reachable: () -> Boolean) : Icon()
     }
 
     companion object {
+        /** A line that says [label] and does nothing, shown when there is nothing to list yet. */
+        fun note(key: String, label: String) = PanelItem(key, "", label, Icon.None)
+
         /** An input or an app from the Index list, opened as the home screen opens it. */
         fun of(tile: Tile, section: String, appIcon: Bitmap?) = PanelItem(
             key = tile.key,
