@@ -40,8 +40,9 @@ class MainPage(private val ctx: SettingsContext) : SettingsPage {
     override fun build() {
         rail.build(current)
         rail.listen(onFocus = {
-            ctx.layout.keys.setText(R.string.keys_rail)
             if (it != current) show(it)
+            // After show: describing the group's first option writes that row's keys, which are not the rail's.
+            ctx.layout.keys.setText(R.string.keys_rail)
         }, onEnter = ::enter)
         ctx.layout.keys.setText(R.string.keys_rail)
         loadGalleryCount()

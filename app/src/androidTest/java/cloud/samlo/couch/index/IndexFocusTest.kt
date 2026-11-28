@@ -268,6 +268,75 @@ class IndexFocusTest {
         assertEquals(second, (focused() as cloud.samlo.couch.ui.Card).tile.key)
     }
 
+    /** One app whose channel holds [keys] as programs; the rest of the list is as in the default data. */
+    private fun longChannel(keys: List<String>): cloud.samlo.couch.index.IndexData {
+        val base = IndexTestActivity.defaultData()
+        val first = base.entries.first()
+        val long = IndexEntry(
+            app = first.app, icon = null, preferredChannel = null, usage = null,
+            channels = listOf(IndexChannel(1L, "Channel 1", keys.map {
+                cloud.samlo.couch.data.Tile(it, cloud.samlo.couch.data.Tile.Kind.PROGRAM, "Title $it", android.content.Intent())
+            })),
+        )
+        return IndexData(listOf(long) + base.entries.drop(1), usageKnown = false, inputs = emptyList())
+    }
+
+    private fun texts(view: View): List<String> =
+        if (view is android.widget.TextView) listOf(view.text.toString())
+        else (view as? android.view.ViewGroup)?.let { g -> (0 until g.childCount).flatMap { texts(g.getChildAt(it)) } }.orEmpty()
+
+    /** Title and counter agree with the card the strip is scrolled to. */
+    private fun assertColumnAgrees(key: String, position: Int, total: Int) {
+        assertEquals(key, strip().current()?.tile?.key)
+        val shown = texts(spotlight())
+        assertTrue("$shown", "Title $key" in shown)
+        assertTrue("$shown", "$position / $total" in shown)
+    }
+
+    @Test
+    fun theColumnKeepsTheRememberedCardWhileARefreshRefillsTheRowInSteps() {
+        val keys = (1..15).map { "p$it" }
+        onMain { index.bind(longChannel(keys), cloud.samlo.couch.data.Config()) }
+        repeat(4) { key(KeyEvent.KEYCODE_DPAD_RIGHT) }
+        assertEquals("p4", (focused() as cloud.samlo.couch.ui.Card).tile.key)
+        onMain { activity.consumesKey(KeyEvent.KEYCODE_BACK, KeyEvent.ACTION_UP) }
+        onMain { index.bind(longChannel(keys), cloud.samlo.couch.data.Config()) }
+        // Let the cards come in, a couple per frame.
+        repeat(10) { onMain { } }
+        assertColumnAgrees("p4", 4, 15)
+    }
+
+    @Test
+    fun theColumnFallsBackToTheFirstCardWhenTheRememberedOneIsGone() {
+        val keys = (1..15).map { "p$it" }
+        onMain { index.bind(longChannel(keys), cloud.samlo.couch.data.Config()) }
+        repeat(4) { key(KeyEvent.KEYCODE_DPAD_RIGHT) }
+        onMain { activity.consumesKey(KeyEvent.KEYCODE_BACK, KeyEvent.ACTION_UP) }
+        onMain { index.bind(longChannel(keys.filterNot { it == "p4" }), cloud.samlo.couch.data.Config()) }
+        repeat(10) { onMain { } }
+        assertColumnAgrees("p1", 1, 14)
+    }
+
+    @Test
+    fun aCardGlidedPastTheStripsStartIsNotDrawnAndTheFocusedOneIs() {
+        onMain { index.bind(longChannel((1..15).map { "p$it" }), cloud.samlo.couch.data.Config()) }
+        repeat(7) { key(KeyEvent.KEYCODE_DPAD_RIGHT) }
+        // Let the glide and its per-frame updates finish.
+        Thread.sleep(800)
+        onMain { }
+        val strip = strip()
+        val focused = focused() as cloud.samlo.couch.ui.Card
+        assertTrue("the strip should have scrolled", strip.strip.translationX < 0f)
+        var hidden = 0
+        strip.cards().forEach { card ->
+            val before = card.left + strip.strip.translationX < strip.strip.paddingStart - 1f
+            if (before) hidden++
+            assertEquals(card.tile.key, if (before) 0f else 1f, card.alpha, 0f)
+        }
+        assertTrue("some card should have left the strip", hidden > 0)
+        assertEquals(1f, focused.alpha, 0f)
+    }
+
     private fun onMain(block: () -> Unit) {
         instrumentation.runOnMainSync { block() }
         instrumentation.waitForIdleSync()
