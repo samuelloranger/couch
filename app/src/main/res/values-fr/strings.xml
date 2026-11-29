@@ -174,6 +174,9 @@
     <string name="accent_sky">Ciel</string>
     <string name="accent_coral">Corail</string>
     <string name="accent_white">Blanc</string>
+    <string name="ui_scale">Taille de l’interface</string>
+    <string name="ui_scale_help">Dessine Couch plus petit pour en mettre plus à l’écran. La résolution de la télé ne change pas.</string>
+    <string name="ui_scale_percent">%1$d %%</string>
 
     <!-- Settings: wallpaper -->
     <string name="wallpaper_source">Fond d’écran</string>

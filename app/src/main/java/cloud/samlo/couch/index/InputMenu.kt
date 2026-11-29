@@ -82,7 +82,7 @@ class InputMenu(private val activity: Activity, private val inputs: List<Tile>, 
             attributes = attributes.apply {
                 x = at[0] + anchor.width + activity.dp(GAP) - activity.dp(SHADOW)
                 y = top - activity.dp(SHADOW)
-                windowAnimations = 0
+                windowAnimations = R.style.PanelWindow
             }
         }
         val last = Prefs.of(activity).getString(LAST, null)

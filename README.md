@@ -52,7 +52,7 @@ Couch instead of the stock home screen.
 - Ambient mode after a few idle minutes: full-screen wallpaper, large clock, weather.
 - Long-press an app to pin it, move it, rename it or hide it. Pinned apps stay first.
 - Choose between an app's enabled channels from its channel name; Couch remembers your choice.
-- **Customize**: accent colour, ambient mode and its wallpaper, app channels, which apps show,
+- **Customize**: interface size (100, 90 or 85 %, per TV), accent colour, ambient mode and its wallpaper, app channels, which apps show,
   inputs (name, icon, shown), clock format, weather, and which permissions are still missing.
 - HOME button takeover on TVs that hardwire HOME to the stock launcher (Google TV, Fire TV, Sony
   Bravia and others), repairing itself if Android drops it.

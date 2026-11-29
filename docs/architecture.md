@@ -119,6 +119,27 @@ row opens its help under its title. Every change is saved immediately; the home 
 when it resumes.
 `IconPickerActivity` shows input icons as real `Card`s.
 
+### Interface size and the canvas
+
+Couch draws smaller than the TV's default so more fits on screen, without changing the TV's
+resolution. `ui/UiScale` stores the size (100, 90 or 85 %, default 85) in the preferences file
+rather than the config, so it is per TV and never shared, and every Activity wraps its base
+context with `UiScale.wrap` in `attachBaseContext`: the same pixels at a lower density, so dp and
+sp both shrink. Dialogs (`Popover`, `InputMenu`) inherit it from their activity. The accessibility
+service keeps its own context for windows but builds the remote panels' views from a wrapped one.
+At 85 % a 1080p screen is about 1129x635 dp, so layouts outside the home screen read the real
+canvas through `canvasW()`, `canvasH()`, `safeH()` and `safeV()` (`ui/Screen.kt`; `safeHPx` and
+`safeVPx` for margins) instead of assuming 960x540. Changing the size in Customize rebuilds that
+page with a fade, and the home screen rebuilds on its next resume.
+
+### Transitions
+
+Window animations live in `res/anim` with the expo-out curve of `Tokens.ease` as an interpolator
+(`ui/Transitions`): Customize opens with a fade and a 0.97 to 1 scale, and the pages inside it
+step in from the right and leave to the right. In Customize's detail column a changed row slides
+in a few dp and fades, interruptibly. `Popover` and `InputMenu` arrive with a view animation and
+leave through a short window fade, so dismissing stays immediate for the caller.
+
 ## Godmode and Other TVs
 
 Both are off until the user turns them on, and neither costs the home screen anything while off.

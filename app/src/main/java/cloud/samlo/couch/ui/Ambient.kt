@@ -96,8 +96,8 @@ class Ambient(context: Context, private val images: Images) : FrameLayout(contex
             )
         }, fill())
         addView(clockColumn(), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).apply {
-            leftMargin = context.dp(Tokens.OVERSCAN_H + 8)
-            bottomMargin = context.dp(Tokens.OVERSCAN_V + 16)
+            leftMargin = context.dp(8) + context.safeHPx()
+            bottomMargin = context.dp(16) + context.safeVPx()
         })
     }
 

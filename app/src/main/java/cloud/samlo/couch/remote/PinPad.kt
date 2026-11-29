@@ -1,6 +1,7 @@
 package cloud.samlo.couch.remote
 
 import android.annotation.SuppressLint
+import cloud.samlo.couch.ui.safeVPx
 import android.content.Context
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
@@ -14,6 +15,7 @@ import cloud.samlo.couch.index.IndexText
 import cloud.samlo.couch.index.IndexTokens
 import cloud.samlo.couch.ui.Tokens
 import cloud.samlo.couch.ui.Type
+import cloud.samlo.couch.ui.UiScale
 import cloud.samlo.couch.ui.dp
 import cloud.samlo.couch.ui.dpf
 
@@ -24,8 +26,7 @@ import cloud.samlo.couch.ui.dpf
  * keys type; OK gives the PIN to [done], Back gives null.
  */
 @SuppressLint("ViewConstructor")
-class PinPad private constructor(context: Context, private val done: (String?) -> Unit) : FrameLayout(context) {
-    private val windows = context.getSystemService(WindowManager::class.java)
+class PinPad private constructor(context: Context, private val windows: WindowManager, private val done: (String?) -> Unit) : FrameLayout(context) {
     private val digits = IntArray(LENGTH)
     private var at = 0
     private val boxes = List(LENGTH) { IndexText(context, Type.DISPLAY, 600, Tokens.textPrimary).apply { gravity = Gravity.CENTER } }
@@ -49,7 +50,7 @@ class PinPad private constructor(context: Context, private val done: (String?) -
         card.addView(IndexText(context, Type.LABEL, 500, IndexTokens.hours).apply { setText(R.string.pin_hint) },
             LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { topMargin = context.dp(12) })
         addView(card, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
-            bottomMargin = context.dp(Tokens.OVERSCAN_V + 8)
+            bottomMargin = context.dp(8) + context.safeVPx()
         })
         draw()
     }
@@ -111,7 +112,9 @@ class PinPad private constructor(context: Context, private val done: (String?) -
 
         /** Shows the pad; [context] must be an accessibility service, which may draw above other apps. */
         fun show(context: Context, done: (String?) -> Unit): PinPad {
-            val pad = PinPad(context, done)
+            // The window comes from the service itself; the views are drawn at the chosen interface size.
+            val windows = context.getSystemService(WindowManager::class.java)
+            val pad = PinPad(UiScale.wrap(context), windows, done)
             val params = WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.MATCH_PARENT,
@@ -119,7 +122,7 @@ class PinPad private constructor(context: Context, private val done: (String?) -
                 WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                 PixelFormat.TRANSLUCENT,
             )
-            context.getSystemService(WindowManager::class.java).addView(pad, params)
+            windows.addView(pad, params)
             pad.requestFocus()
             return pad
         }

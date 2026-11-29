@@ -11,4 +11,11 @@
         <item name="android:colorAccent">#FF34D399</item>
         <item name="android:defaultFocusHighlightEnabled">false</item>
     </style>
+
+    <!-- Popovers and menus arrive with their own view animation; only the exit is the window's, so
+         dismissing stays immediate for the caller while the panel fades out. -->
+    <style name="PanelWindow">
+        <item name="android:windowEnterAnimation">@null</item>
+        <item name="android:windowExitAnimation">@anim/panel_out</item>
+    </style>
 </resources>

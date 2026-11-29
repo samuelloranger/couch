@@ -146,7 +146,7 @@ class Popover private constructor(
             // LEFT, not START: the anchor's place on screen decides the side, so the panel must not
             // mirror in a right-to-left language.
             setGravity(Gravity.TOP or Gravity.LEFT)
-            attributes = attributes.apply { windowAnimations = 0 }
+            attributes = attributes.apply { windowAnimations = R.style.PanelWindow }
             if (takesKeys) {
                 setDimAmount(DIM)
                 addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
