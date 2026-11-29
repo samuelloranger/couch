@@ -58,11 +58,11 @@ class MosaicLayout(val width: Int, val height: Int, val margin: Int, val safeV: 
     fun otherRows(count: Int): Int = (count + otherCols - 1) / otherCols
 
     /**
-     * How far the page has glided up while focus is in the others' row [row]: the first two rows
-     * sit under the label near the top; past them the focused row stays the second one shown.
+     * How far the page glides up while focus is in the others' row [row]: only as far as it takes
+     * for that row and the name under it to clear the bottom margin, so a page that fits never moves.
      */
     fun scrollForRow(row: Int): Int =
-        gridY - (safeV + LABEL_FROM_TOP + LABEL_TO_GRID) + (row.coerceAtLeast(1) - 1) * rowPitch
+        (gridY + row.coerceAtLeast(0) * rowPitch + otherH + NAME_ROOM - (height - safeV)).coerceAtLeast(0)
 
     companion object {
         const val HEADER_H = 46
@@ -73,8 +73,6 @@ class MosaicLayout(val width: Int, val height: Int, val margin: Int, val safeV: 
         const val MIN_BIG_W = 175
         const val MIN_OTHER_W = 150
         const val NAME_ROOM = 34
-        const val LABEL_FROM_TOP = 65
-        const val LABEL_TO_GRID = 30
         const val HERO_RADIUS = 16f
         const val BIG_RADIUS = 12f
         const val OTHER_RADIUS = 10f

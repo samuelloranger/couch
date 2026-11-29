@@ -86,6 +86,7 @@ class MosaicScreen(
     private var headerHidden = false
     private var captionShown: CharSequence = ""
     private var captionPending: CharSequence = ""
+    private var captionHidden = false
     private val swapCaption = Runnable {
         caption.text = captionPending
         caption.translationY = activity.dpf(RISE_DP)
@@ -355,7 +356,24 @@ class MosaicScreen(
 
     /** The caption under the main block: out for 80 ms, the new text in for 160 ms with a short rise. */
     private fun showCaption(text: CharSequence?, force: Boolean = false) {
-        if (text == null || (!force && text.toString() == captionShown.toString())) return
+        // In the others' rows the focused tile's name sits under it: the caption steps aside.
+        if (text == null) return hideCaption()
+        if (captionHidden) {
+            captionHidden = false
+            captionShown = text
+            caption.removeCallbacks(swapCaption)
+            caption.animate().cancel()
+            caption.text = text
+            if (!ValueAnimator.areAnimatorsEnabled()) {
+                caption.alpha = 1f
+                caption.translationY = 0f
+                return
+            }
+            caption.translationY = activity.dpf(RISE_DP)
+            caption.animate().alpha(1f).translationY(0f).setDuration(CAPTION_IN_MS).setInterpolator(Tokens.ease).start()
+            return
+        }
+        if (!force && text.toString() == captionShown.toString()) return
         val captionWas = captionShown
         captionShown = text
         captionPending = text
@@ -369,6 +387,15 @@ class MosaicScreen(
         }
         caption.animate().alpha(0f).setDuration(CAPTION_OUT_MS).setInterpolator(Tokens.ease).start()
         caption.postDelayed(swapCaption, CAPTION_OUT_MS)
+    }
+
+    private fun hideCaption() {
+        if (captionHidden || captionShown.isEmpty()) return
+        captionHidden = true
+        caption.removeCallbacks(swapCaption)
+        caption.animate().cancel()
+        val ms = if (ValueAnimator.areAnimatorsEnabled()) CAPTION_OUT_MS else 0L
+        caption.animate().alpha(0f).setDuration(ms).setInterpolator(Tokens.ease).start()
     }
 
     /** A lift or a drop: the caption carries the move's keys while one is on, and the focused tile's text again after. */

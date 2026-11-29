@@ -33,6 +33,10 @@ class OverlayPanel(
     private val main = Handler(Looper.getMainLooper())
     private var view: PanelView? = null
     private var ui: Context = context
+    /** The interface size [ui] was made at; 0 before the first build. */
+    private var builtScale = 0
+    /** The list the panel was last built from, for [refit]. */
+    private var built: List<PanelItem> = emptyList()
     private var params: WindowManager.LayoutParams? = null
     private var rows: List<PanelRow> = emptyList()
     private var keys: List<String> = emptyList()
@@ -83,7 +87,9 @@ class OverlayPanel(
             pending = items to hint
             return
         }
-        when (plan(items.isEmpty(), isOpen, items.map { it.key } == keys && hint == shownHint)) {
+        // A panel built before the interface size changed is built again at the new size.
+        val sameSize = builtScale == UiScale.percent(context)
+        when (plan(items.isEmpty(), isOpen, items.map { it.key } == keys && hint == shownHint && sameSize)) {
             Plan.SKIP -> return
             Plan.BUILD -> {
                 detach()
@@ -93,9 +99,23 @@ class OverlayPanel(
         }
     }
 
+    /**
+     * Builds the hidden panel again when the interface size changed since it was built, so the
+     * next opening draws at the new size. Called right before [show].
+     */
+    fun refit() {
+        if (view == null || isOpen || closing || builtScale == UiScale.percent(context)) return
+        val items = built
+        val hint = shownHint
+        detach()
+        build(items, hint)
+    }
+
     private fun build(items: List<PanelItem>, hint: String) {
+        built = items
         // The window is the service's; the views inside it are drawn at the chosen interface size.
         ui = UiScale.wrap(context)
+        builtScale = UiScale.percent(context)
         val style = items.map { PanelRow.Style.of(it, grid) }
         rows = items.mapIndexed { i, it -> PanelRow(ui, it, style[i]) }
         keys = items.map { it.key }

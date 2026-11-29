@@ -203,6 +203,7 @@ class RemoteButtons(private val context: Context) {
             config.remoteInputKey -> {
                 quick.close()
                 if (!inputs.ready) inputs.prepare(listOf(PanelItem.note(LOADING, context.getString(R.string.panel_loading))), inputHint(false))
+                inputs.refit()
                 // A second press steps to the next input, as the TV's own list does.
                 if (inputs.isOpen) {
                     inputs.show(nextInput())
@@ -223,6 +224,7 @@ class RemoteButtons(private val context: Context) {
                     // Built ahead (and again when the TV's values arrive, even while open): the
                     // press itself only reveals it, or says it's loading.
                     if (!quick.ready) quick.prepare(listOf(PanelItem.note(LOADING, context.getString(R.string.panel_loading))))
+                    quick.refit()
                     quick.show(null)
                     // Picture mode may have changed on the TV's own menu since: read it again.
                     tv.refresh()

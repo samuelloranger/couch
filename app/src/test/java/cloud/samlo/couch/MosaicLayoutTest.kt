@@ -55,11 +55,15 @@ class MosaicLayoutTest {
     }
 
     @Test
-    fun glideKeepsTheFocusedRowSecond() {
+    fun glideOnlyAsFarAsTheFocusedRowNeeds() {
+        // On the larger canvas the first row of others fits under the main block: focusing it moves nothing.
+        assertEquals(0, large.scrollForRow(0))
         for (l in listOf(small, large)) {
-            assertEquals(l.scrollForRow(0), l.scrollForRow(1))
-            assertEquals(l.scrollForRow(1) + l.rowPitch, l.scrollForRow(2))
-            assertTrue(l.scrollForRow(0) > 0)
+            assertTrue(l.scrollForRow(0) >= 0)
+            // Further down, each row brings the page up by one row pitch, and the row clears the margin.
+            val deep = 5
+            assertEquals(l.scrollForRow(deep - 1) + l.rowPitch, l.scrollForRow(deep))
+            assertTrue(l.gridY + deep * l.rowPitch + l.otherH + MosaicLayout.NAME_ROOM - l.scrollForRow(deep) <= l.height - l.safeV)
         }
     }
 
