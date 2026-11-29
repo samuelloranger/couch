@@ -20,11 +20,11 @@ Runs on Android TV, Google TV and Fire TV, on Android 9 or later. On each, the H
 Couch instead of the stock home screen.
 
 <p align="center">
-  <img src="docs/screenshots/dpad.gif" alt="Ten seconds of D-pad focus navigation on the Index: the list glides as the selection moves down and up, and the right column follows it" width="72%">
+  <img src="docs/screenshots/dpad.gif" alt="Ten seconds of D-pad focus navigation on the home screen: the page glides as focus moves down to the other apps and back up" width="72%">
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/home.jpg" alt="The Index home screen" width="32%">
+  <img src="docs/screenshots/home.jpg" alt="The Mosaic home screen" width="32%">
   <img src="docs/screenshots/channel.jpg" alt="Moving along an app's channel" width="32%">
   <img src="docs/screenshots/settings.jpg" alt="Customize" width="32%">
 </p>
@@ -41,17 +41,18 @@ Couch instead of the stock home screen.
 
 ## Features
 
-- **Index**: a list of your apps, ordered by screen time, manually or alphabetically, beside what the selected one offers
-  (the preview channels apps publish: YouTube, Jellyfin and others) and your week with it.
+- **Mosaic**: a Resume tile (what you were watching, from Watch Next and the preview channels apps
+  publish) beside big banner tiles for the apps you use most, ordered by screen time, manually or
+  alphabetically, then the other apps A to Z. The page glides as you move, the long-press menu
+  slides in from the side, and it all animates on render properties only.
 - An Inputs list with brand logos (PlayStation, Xbox, Nintendo Switch, Apple TV…).
 - When a console or player on an input turns on, a chip offers to switch to it.
 - Wallpaper: Bing photo of the day, the best images of a subreddit, a gradient, or your own.
-- Weather (Open-Meteo, located automatically or by city), now playing.
-- Home Assistant: up to six lights, plugs and appliances on the Index, switched from the remote and
+- Weather (Open-Meteo, located automatically or by city), animated.
+- Home Assistant: up to six lights, plugs and appliances in the header, switched from the remote and
   updated live.
 - Ambient mode after a few idle minutes: full-screen wallpaper, large clock, weather.
 - Long-press an app to pin it, move it, rename it or hide it. Pinned apps stay first.
-- Choose between an app's enabled channels from its channel name; Couch remembers your choice.
 - **Customize**: accent colour, ambient mode and its wallpaper, app channels, which apps show,
   inputs (name, icon, shown), clock format, weather, and which permissions are still missing.
 - HOME button takeover on TVs that hardwire HOME to the stock launcher (Google TV, Fire TV, Sony

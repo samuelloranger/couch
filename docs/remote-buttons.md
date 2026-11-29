@@ -27,7 +27,7 @@ as a key. Navigation, OK, Back, Home, volume and power can't be taken over.
 
 Three bands, so each looks like what it is: the Home Assistant row's devices as pills (name on the
 left, state on the right), the TV's inputs as cards in their brand colour with the port underneath,
-and your apps as icon tiles in the Index list's order. Everything fits without scrolling in the
+and your apps as icon tiles in the home screen's order. Everything fits without scrolling in the
 usual case. The D-pad moves in every direction, and Up and Down land on the nearest cell in the
 next band. The panel opens on what is on now: the app in front, or the input last chosen here,
 marked with a dot; with neither it opens on the first input that has something plugged in. An

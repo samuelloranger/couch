@@ -28,3 +28,13 @@ class HeroPickTest {
         assertNull(HeroPick.pick(emptyList<String>(), listOf(emptyList(), emptyList()), started))
     }
 }
+
+class MosaicTextTest {
+    @Test
+    fun minutesLeftRoundUpAndNeverReachZero() {
+        assertEquals(36, cloud.samlo.couch.mosaic.MosaicText.leftMinutes(3_600_000L, 0.4f))
+        assertEquals(1, cloud.samlo.couch.mosaic.MosaicText.leftMinutes(3_600_000L, 1f))
+        assertEquals(1, cloud.samlo.couch.mosaic.MosaicText.leftMinutes(30_000L, 0f))
+        assertEquals(60, cloud.samlo.couch.mosaic.MosaicText.leftMinutes(3_600_000L, 0f))
+    }
+}
