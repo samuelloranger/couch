@@ -92,18 +92,28 @@ class IndexData(
 
 /** Builds [IndexData] on the loader thread. */
 object IndexBuilder {
-    /** [withChannels] false skips the preview-channel queries and the other-TV merge, for callers that list only apps and inputs. */
-    fun build(context: Context, config: Config, iconsDir: File?, withChannels: Boolean = true): IndexData {
-        val apps = apps(context, config, iconsDir, otherTvs = withChannels)
+    /**
+     * [withChannels] false skips the preview-channel queries and the other-TV merge, for callers that list only apps and inputs.
+     * [banners] false skips rendering banners and folder art, for callers that show only icons and labels.
+     */
+    fun build(context: Context, config: Config, iconsDir: File?, withChannels: Boolean = true, banners: Boolean = true): IndexData {
+        val apps = apps(context, config, iconsDir, otherTvs = withChannels, banners = banners)
         return if (withChannels) withChannels(context, config, apps) else apps
     }
 
     /** The tiles in order, with icons and screen time but no channels yet: the quick part on a cold start. */
-    fun apps(context: Context, config: Config, iconsDir: File?, otherTvs: Boolean = true, layout: MosaicLayout = context.mosaicLayout()): IndexData {
+    fun apps(
+        context: Context,
+        config: Config,
+        iconsDir: File?,
+        otherTvs: Boolean = true,
+        layout: MosaicLayout = context.mosaicLayout(),
+        banners: Boolean = true,
+    ): IndexData {
         val others = Size(context.dp(layout.otherW), context.dp(layout.otherH), context.dpf(MosaicLayout.OTHER_RADIUS))
         val big = Size(context.dp(layout.bigW), context.dp(layout.bigH), context.dpf(MosaicLayout.BIG_RADIUS))
         val infos = AppSource.launchable(context.packageManager)
-        val apps = AppSource.tiles(context, config, iconsDir, others.w, others.h, others.radius)
+        val apps = AppSource.tiles(context, config, iconsDir, others.w, others.h, others.radius, banners)
         val usage = Usage.lastWeek(context)?.let { if (otherTvs && config.syncEnabled && config.syncAllTvs) Sync.withOtherTvs(context, it) else it }
         val byKey = apps.associateBy { it.key }
         val folderUsage = config.folders.associate { folder ->
@@ -114,10 +124,10 @@ object IndexBuilder {
         val slots = Folders.arrange(apps.map { it.key }, config, usage?.mapValues { it.value.weekMs }, byKey.keys)
         fun entry(slot: Folders.Slot, size: Size): IndexEntry = when (slot) {
             is Folders.Slot.App -> {
-                val tile = if (size === big) AppSource.tileFor(context, config, iconsDir, slot.key, size.w, size.h, size.radius, infos) else null
+                val tile = if (banners && size === big) AppSource.tileFor(context, config, iconsDir, slot.key, size.w, size.h, size.radius, infos) else null
                 IndexEntry(app = tile ?: byKey.getValue(slot.key), icon = icon(context, slot.key), channels = emptyList(), preferredChannel = null, usage = usage?.get(slot.key))
             }
-            is Folders.Slot.Group -> folderEntry(context, config, iconsDir, infos, slot, size, folderUsage)
+            is Folders.Slot.Group -> folderEntry(context, config, iconsDir, infos, slot, size, folderUsage, banners)
         }
         val shown = slots.take(layout.bigCount).map { entry(it, big) }
         val collator = Collator.getInstance(Locale.getDefault())
@@ -175,15 +185,16 @@ object IndexBuilder {
         group: Folders.Slot.Group,
         size: Size,
         usage: Map<String, AppUsage>,
+        banners: Boolean,
     ): IndexEntry {
         // The folder's own grid draws its apps' banners at its own card size.
         val members = group.members.mapNotNull {
-            AppSource.tileFor(context, config, iconsDir, it, context.dp(Tokens.APP_W), context.dp(Tokens.APP_H), context.dpf(Tokens.CARD_RADIUS), infos)
+            AppSource.tileFor(context, config, iconsDir, it, context.dp(Tokens.APP_W), context.dp(Tokens.APP_H), context.dpf(Tokens.CARD_RADIUS), infos, banners)
         }.map { tile ->
             IndexEntry(app = tile, icon = icon(context, tile.key), channels = emptyList(), preferredChannel = null, usage = null)
         }
         val key = folderKey(group.id)
-        val art = FolderArt.render(context, members.map { it.key }, size.w, size.h, size.radius)
+        val art = if (banners) FolderArt.render(context, members.map { it.key }, size.w, size.h, size.radius) else null
         return IndexEntry(
             app = Tile(key = key, kind = Tile.Kind.APP, label = group.name, intent = Intent(), banner = art),
             icon = null,

@@ -30,7 +30,8 @@ object InputItems {
         val files = UserFiles(context)
         val config = Config.load(files.dir)
         Tokens.applyAccent(config.accent)
-        val data = IndexBuilder.build(context, config, files.icons, withChannels = false)
+        // The panel shows icons and labels only: no banners, so the home screen's cached ones stay.
+        val data = IndexBuilder.build(context, config, files.icons, withChannels = false, banners = false)
         val inputs = context.getString(R.string.section_inputs)
         val apps = context.getString(R.string.section_apps)
 

@@ -41,22 +41,25 @@ class Tile(
     /** Changes when the card would look different, so unchanged rows are not rebuilt. */
     val signature: String get() = "$key|$label|$subtitle|$imageUrl|$dimmed|$iconRes|$cardColor|${(progress * 100).toInt()}|${banner?.generationId}"
 
-    /** [options] is an activity transition, such as a scale-up from the card that was pressed. */
-    fun launch(context: Context, options: Bundle? = null) {
+    /** [options] is an activity transition, such as a scale-up from the card that was pressed. False when nothing started. */
+    fun launch(context: Context, options: Bundle? = null): Boolean {
         if (pendingIntent != null) {
             try {
                 pendingIntent.send(context, 0, null, null, null, null, options)
-                return
+                return true
             } catch (e: PendingIntent.CanceledException) {
                 // The app withdrew it: open the app instead.
             }
         }
-        try {
+        return try {
             context.startActivity(intent, options)
+            true
         } catch (e: ActivityNotFoundException) {
             failed(context)
+            false
         } catch (e: SecurityException) {
             failed(context)
+            false
         }
     }
 

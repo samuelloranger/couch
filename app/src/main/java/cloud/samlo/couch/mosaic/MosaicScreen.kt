@@ -421,9 +421,9 @@ class MosaicScreen(
 
     /** Opens the tile's app so it zooms out of the tile. */
     private fun launch(tile: Tile, from: View) {
-        launched = true
         val options = ActivityOptions.makeScaleUpAnimation(from, 0, 0, from.width, from.height).toBundle()
-        tile.launch(activity, options)
+        // Only a start that worked makes the next resume a return from an app.
+        launched = tile.launch(activity, options)
     }
 
     private fun pickInput(anchor: View) {

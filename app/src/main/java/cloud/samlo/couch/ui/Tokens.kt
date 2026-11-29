@@ -43,11 +43,6 @@ object Tokens {
         }
     }
 
-    // TV title-safe area on the default 960x540 canvas; screens outside the home screen read
-    // the real canvas through safeH() and safeV() instead.
-    const val OVERSCAN_H = 48
-    const val OVERSCAN_V = 27
-
     const val CARD_GAP = 16
     const val CARD_RADIUS = 12f
 

@@ -7,7 +7,7 @@ no file is longer than about 160 lines.
 cloud.samlo.couch
 ├── MainActivity, HomeAccessibilityService, MediaListener, BootReceiver
 ├── home/      the home screen's wiring: loading, system watchers, long-press menus, ambient
-├── ui/        reusable views: Card, FocusRow, Ambient, NowPlaying, chips, tokens
+├── ui/        reusable views: Card, Ambient, chips, tokens, interface size, transitions
 ├── data/      config, apps, inputs, channels, weather, wallpapers, image pipeline
 ├── update/    daily release check, download, checksum, Android's package installer
 ├── settings/  Customize: activity shell, option rows, one file per page, icon picker
