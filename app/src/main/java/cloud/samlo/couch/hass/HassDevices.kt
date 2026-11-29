@@ -10,7 +10,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * The chosen lights and plugs as last known, and the commands sent to them, shared by the Index's
+ * The chosen lights and plugs as last known, and the commands sent to them, shared by the home screen's
  * row and the remote's Input panel. Called and answering on the main thread; [onChange] runs after
  * every change, local or from Home Assistant.
  *

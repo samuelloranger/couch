@@ -1,6 +1,6 @@
 package cloud.samlo.couch.data
 
-/** Ordering policy shared by Index and its remote-controlled Move action. */
+/** Ordering policy shared by the home screen and its remote-controlled Move action. */
 object AppOrder {
     val sorts = listOf("usage", "manual", "alphabetical")
 

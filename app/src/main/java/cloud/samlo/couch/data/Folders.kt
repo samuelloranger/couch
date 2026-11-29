@@ -2,7 +2,7 @@ package cloud.samlo.couch.data
 
 import kotlin.random.Random
 
-/** A named group of apps, shown as one row in the Index and opened as a grid of its apps. */
+/** A named group of apps, shown as one tile and opened as a grid of its apps. */
 class Folder(val id: String, val name: String, val apps: List<String>)
 
 /**

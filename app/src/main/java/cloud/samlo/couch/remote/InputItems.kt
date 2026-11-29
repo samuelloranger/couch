@@ -15,7 +15,7 @@ import cloud.samlo.couch.ui.Tokens
 
 /**
  * What the Input button lists: the Home Assistant row's devices, the TV's inputs, then the apps in
- * the Index list's order.
+ * the home screen's order.
  */
 object InputItems {
     /** The items, and the Home Assistant devices among them for [home] to follow. */
