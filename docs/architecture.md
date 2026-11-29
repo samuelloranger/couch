@@ -1,6 +1,6 @@
 # Architecture
 
-Couch is one Gradle module of plain Kotlin on framework Views. Fourteen packages, each with one job;
+Couch is one Gradle module of plain Kotlin on framework Views. Fifteen packages, each with one job;
 no file is longer than about 160 lines.
 
 ```
@@ -11,7 +11,8 @@ cloud.samlo.couch
 ├── data/      config, apps, inputs, channels, weather, wallpapers, image pipeline
 ├── update/    daily release check, download, checksum, Android's package installer
 ├── settings/  Customize: activity shell, option rows, one file per page, icon picker
-├── index/     the home screen itself: app list, program text, channel row, the week, system line
+├── index/     what the home screen is built from: tile data, app sheet, folder grid, Inputs menu, Home Assistant pills
+├── mosaic/    the home screen itself: layout math, header, hero, tiles, panels, move, entrance
 ├── godmode/   the hidden page: TV settings, real-home takeover, tools, frame readouts
 ├── debloat/   removing the apps a TV came with, measured and reversible, through the TV's own shell
 ├── adb/       a small ADB client (key, protocol, shell) for the TV's own debugging port
@@ -32,63 +33,71 @@ loader thread                                         main thread
 ─────────────                                         ───────────
 config.json ─▶ HomeLoader
                 ├─ AppSource ───┐
-                ├─ InputSource ─┼─▶ IndexBuilder ─IndexData─▶ IndexScreen.bind
+                ├─ InputSource ─┼─▶ IndexBuilder ─IndexData─▶ MosaicScreen.bind
                 ├─ Programs ────┘                               │
                 └─ Weather, Wallpapers                          ▼
-                                                     AppList / FocusRow / Card
+                                                     MosaicTiles / MosaicHero / Card
 settings/* ─▶ config.json
 ```
 
 1. `HomeLoader` runs on a single background thread: it reads `config.json`, lists apps and inputs,
    queries preview channels and screen time, and fetches the weather and the ambient pictures.
-   Banners are rendered there, at their final pixel size. The apps are applied first, then the
-   network extras (weather, pictures); on the first load after start the apps also go before the
-   preview channels, the slowest local query. The Index stays hidden until that first bind, then
-   fades in whole.
-2. `IndexBuilder` turns that into `IndexData`: the apps in order, each with what it offers.
-3. `IndexScreen.bind` applies it on the main thread. Rows and cards whose data didn't change are
-   left alone (`FocusRow.update` and `arrange`), and the focused one is never detached before
-   focus has somewhere to go, so reloads don't move you.
+   Banners are rendered there, at their final pixel size: big tiles, the others and the hero each at
+   their own (an app with no banner gets its icon on its edge colour, drawn the same way). The apps
+   are applied first, then the network extras (weather, pictures); on the first load after start the
+   apps also go before the preview channels, the slowest local query. The home screen stays hidden
+   until that first bind, then plays its entrance once per process.
+2. `IndexBuilder` turns that into `IndexData`: the tiles in display order (the first
+   `MosaicLayout.bigCount` are the big tiles, the rest the others A to Z), each with what it offers,
+   and the hero's pick (`HeroPick`: Watch Next, else a program with progress, else the most used
+   app's first program, else its banner).
+3. `MosaicScreen.bind` applies it on the main thread. A tile whose data and size didn't change is
+   the same view as before (`MosaicTiles.sync`), and the focused one is never removed before focus
+   has somewhere to go, so reloads don't move you.
 
 Loads happen on every return to the home screen and when apps or inputs change
-(`SystemWatchers`). Because unchanged rows aren't touched, a reload is invisible.
+(`SystemWatchers`). Because unchanged tiles aren't touched, a reload is invisible.
 
 ## Views and motion
 
 - **`Card`** animates only scale and the ring's alpha on focus. Its content (`CardContent`) is a
   pre-rounded bitmap, remote art loaded at its exact size, or an icon with a label.
-- **`FocusRow`** never scrolls: it translates its strip so the focused card sits at a fixed
-  anchor, retargeting one animation per move. It draws the focused card last and keeps left/right
-  inside the row.
 - **`Tokens`** holds every colour, size and timing. Everything shares one expo-out curve.
 
 ## Home screen
 
-`IndexScreen` is the home screen, called Index in the docs. Everything sits at fixed positions
-from `IndexTokens` (dp on the 960x540 canvas), so focus moves never lay out.
+`MosaicScreen` is the home screen. `MosaicLayout` (plain Kotlin, unit tested) works every position out
+of the canvas (`canvasW()`, `canvasH()` and the safe margins: 960x540 dp at full size, about
+1129x635 at the default interface size): the column counts, tile sizes and rows. The screen places
+its children from those boxes when it binds, so focus moves never lay out.
 
-- **`AppList`** glides its column by translation instead of scrolling; `AppRow` only swaps colours when
-  selected. `IndexScreen.focusSearch` routes the D-pad between the list, the channel row (a
-  `FocusRow` of `Card`s with a thin ring), the rail (`IndexRail`) and the Home Assistant row.
-- **`Spotlight`** is text only: the channel line with the place in the row, and under the cards the
-  position dots and the focused program's title, synopsis and progress. The pictures are the
-  channel's cards, so moving along them decodes no larger copy of their art. The program shown is
-  the card the row last stood on, so the text and the strip never disagree.
-- **`AppSheet`** is an app's page in the right column: icon, name, then actions. An app without a
-  channel shows one inline (an Open button); the long-press menu shows another over the whole column
-  (arrange tiles, a Manage list, Uninstall alone below, and the folder list as a second page). One
-  component, built from one `Spec`, so both look and move alike; the sheet routes its own D-pad moves.
-- **`StatsBar`** shows the week's total, when the app was last opened, and a bar per day; without
-  usage access a button opens Android's own screen for it.
-- **`IndexRail`** is the strip down the left edge: Home (marks the screen, not an action), Inputs and
-  Settings, at fixed positions; focus only repaints colours. Its items open `InputMenu` and Customize.
-- **`InputMenu`** is the Inputs panel: a dialog window beside the rail item, its
-  `InputMenuRow`s set like the app list, with the same gliding selection. Being a window, it takes
-  the remote while open and gives focus back to the rail item when Back closes it.
+- **`MosaicHeader`**: the clock, the animated weather, then (right) the chips and the Home Assistant
+  pills (`HomeRow`, `HomePill`: as many as fit, chips first).
+- **`MosaicHero`** is the Resume tile: a `Card` built once and updated in place, so it never loses
+  focus. Art loaded at its pixel size; a new program's art fades in over the old.
+- **`MosaicTiles`** places the big tiles, the others and the Inputs and Settings tiles as `Card`s.
+  A tile is only rebuilt when its tile data, size or look changes.
+- **`MosaicNav`** is the D-pad: the nearest tile that way, on plain boxes (unit tested); it stops at
+  the edges. `MosaicScreen.focusSearch` uses it over every reachable view.
+- **Glide.** Focus in the others' rows moves the whole page by `translationY` (one animator,
+  retargeted on each move, `Tokens.GLIDE_MS`); the header fades out as it leaves. Focus back at the top
+  glides it down. The caption under the main block cross-fades (80 ms out, 160 ms in).
+- **`MosaicPanel`** is the long-press menu: an `AppSheet` in a panel sliding in from the right over a
+  scrim (translation and alpha). **`FolderPanel`** opens a folder's `FolderGrid` the same way.
+- **`MosaicMove`**: the focused big tile lifts and the D-pad moves it among the big tiles, the others
+  gliding by translation; OK drops it (`Folders.drop`), Back cancels.
+- **`MosaicIntro`**: the cold-start entrance, one animator driving alpha and translationY with a
+  stagger. Returning from an app plays a short fade-up of the whole page; launching zooms the app out
+  of its tile (`ActivityOptions.makeScaleUpAnimation`).
+- **`AppSheet`** is an app's page: icon, name, then arrange tiles, a Manage list, Uninstall alone
+  below, and the folder list as a second page. It routes its own D-pad moves.
+- **`InputMenu`** is the Inputs panel: a dialog window beside the Inputs tile, its `InputMenuRow`s
+  with a gliding selection. Being a window, it takes the remote while open and gives focus back
+  to the tile when Back closes it.
 - **`Recommendations`** turns Fire TV's recommendation notifications (read through `MediaListener`)
   into one channel per app that has no preview channel; `Programs` lists them with the others.
 - **`Usage`** reads usage events (with usage access) into seven days per app; `Usage.Tally` is the
-  pure part and is unit tested. **`SystemInfo`** gives `SystemLine` its readings every few seconds.
+  pure part and is unit tested. **`SystemInfo`** gives Godmode its readings.
 - Text uses Hanken Grotesk (`Fonts`, a Latin subset of the variable font in `assets/fonts`, OFL).
 
 ## Data

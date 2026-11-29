@@ -24,9 +24,9 @@ import cloud.samlo.couch.ui.dp
 import cloud.samlo.couch.ui.dpf
 
 /**
- * The rail's Inputs menu: the TV's inputs in a panel beside the rail item, set like the app
+ * The Inputs menu: the TV's inputs in a panel beside the Inputs tile, set like the app
  * list. Up and down glide the selection, OK switches, Back closes. A dialog window, so it takes
- * the remote while open and hands focus back to the rail item when it closes. It opens on the input
+ * the remote while open and hands focus back to the tile when it closes. It opens on the input
  * chosen last, the best guess at what the TV is showing. It doesn't scroll: about nine inputs fit
  * beside the item, more than a TV usually has.
  */
@@ -63,7 +63,7 @@ class InputMenu(private val activity: Activity, private val inputs: List<Tile>, 
         }, top = activity.dp(8)))
         // The panel's own size, plus room for its shadow.
         val frame = FrameLayout(activity).apply { setPadding(activity.dp(SHADOW), activity.dp(SHADOW), activity.dp(SHADOW), activity.dp(SHADOW)) }
-        // Some dialog themes impose a minimum width; the panel must still sit beside the rail.
+        // Some dialog themes impose a minimum width; the panel must still sit beside the tile.
         frame.addView(panel, FrameLayout.LayoutParams(activity.dp(PANEL_W), FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.LEFT))
         setContentView(frame)
         window?.apply {
@@ -71,8 +71,8 @@ class InputMenu(private val activity: Activity, private val inputs: List<Tile>, 
             setLayout(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT)
             setDimAmount(DIM)
             addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            // Right of the rail item, level with it, but never hanging off the screen bottom.
-            // LEFT, not START: the Index canvas places the rail at a fixed spot, so the panel must
+            // Beside the tile, level with it, but never hanging off the screen bottom.
+            // LEFT, not START: the canvas places the tile at a fixed spot, so the panel must
             // not mirror in a right-to-left language.
             val at = IntArray(2).also { anchor.getLocationInWindow(it) }
             val screenH = activity.window.decorView.height
@@ -80,7 +80,11 @@ class InputMenu(private val activity: Activity, private val inputs: List<Tile>, 
             val top = minOf(at[1], screenH - panelH - activity.dp(MARGIN_BOTTOM)).coerceAtLeast(activity.dp(MARGIN_BOTTOM))
             setGravity(Gravity.TOP or Gravity.LEFT)
             attributes = attributes.apply {
-                x = at[0] + anchor.width + activity.dp(GAP) - activity.dp(SHADOW)
+                // Beside the item on its right, or on its left when that would hang off the screen's edge.
+                val right = at[0] + anchor.width + activity.dp(GAP)
+                val panelW = activity.dp(PANEL_W)
+                val fitsRight = right + panelW <= activity.window.decorView.width
+                x = (if (fitsRight) right else at[0] - activity.dp(GAP) - panelW) - activity.dp(SHADOW)
                 y = top - activity.dp(SHADOW)
                 windowAnimations = R.style.PanelWindow
             }
@@ -136,7 +140,7 @@ class InputMenu(private val activity: Activity, private val inputs: List<Tile>, 
         const val LAST = "inputs:last"
         const val PANEL_W = 330
         const val PANEL_RADIUS = 12f
-        /** Between the rail and the panel. */
+        /** Between the tile and the panel. */
         const val GAP = 9
         /** Padding, title and hint heights: a guess at the panel height before it is measured. */
         const val PANEL_PAD_V = 26

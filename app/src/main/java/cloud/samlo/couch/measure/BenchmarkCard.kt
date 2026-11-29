@@ -42,7 +42,7 @@ object BenchmarkCard {
                 setStroke(c.dp(1), Tokens.GODMODE_COLOR)
             }
         }
-        card.addView(text(c, c.getString(R.string.bench_kicker, c.getString(R.string.bench_index), r.presses), Type.CAPTION, Tokens.textMuted, mono = true))
+        card.addView(text(c, c.getString(R.string.bench_kicker, c.getString(R.string.bench_home), r.presses), Type.CAPTION, Tokens.textMuted, mono = true))
         val title = when {
             last == null -> R.string.bench_first
             r.p90 < last.optInt("p90") -> R.string.bench_better

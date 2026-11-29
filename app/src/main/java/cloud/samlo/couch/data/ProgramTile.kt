@@ -28,6 +28,7 @@ internal object ProgramTile {
             description = description ?: c.string("short_description") ?: c.string("long_description"),
             progress = if (started) (position.toFloat() / duration).coerceIn(0f, 1f) else -1f,
             intent = intent,
+            durationMs = if (started) duration else 0L,
         )
     }
 

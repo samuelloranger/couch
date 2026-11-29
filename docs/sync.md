@@ -1,6 +1,6 @@
 # Other TVs
 
-Couch can add up screen time across the TVs in your house, so Index shows how long you used an app
+Couch can add up screen time across the TVs in your house, so the home screen shows how long you used an app
 on all of them, not just this one, and keep their settings the same: a change on one TV reaches the
 others. It is off until you turn it on, and it only ever talks to TVs
 you paired yourself, on your home network. Nothing goes through the internet and no account is
@@ -24,7 +24,7 @@ the one TV it is meant for, with a key only the two paired TVs hold.
 ## Turning it on
 
 1. On each TV: **Customize → Other TVs → Share with other TVs**. Usage access has to be granted, as
-   for Index's screen time.
+   for the home screen's screen time.
 2. On both TVs: **Add a TV**.
 3. On one of them, pick the other from the list. Both screens show the same six digits.
 4. If they match, press **They match** on each TV. Nothing is saved unless both TVs agree.
@@ -35,7 +35,7 @@ would end up with different digits on each screen. If they differ, choose **They
 If the other TV doesn't appear (some routers keep Wi-Fi devices apart), choose **By address** and
 type its address from its network settings. The port is fixed, so nothing else is needed.
 
-## What Index shows
+## What the home screen shows
 
 **Screen time shows** picks This TV or All TVs. With All TVs, each app's week is this TV's usage
 plus the paired TVs', day by day. An app matches on its package name first. When the same service

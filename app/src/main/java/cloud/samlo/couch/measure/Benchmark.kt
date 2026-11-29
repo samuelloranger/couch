@@ -10,7 +10,7 @@ import cloud.samlo.couch.data.Prefs
 import org.json.JSONObject
 
 /**
- * Godmode's benchmark: a fixed set of D-pad presses sent to Couch's own window (no permission
+ * Godmode's benchmark: a fixed set of D-pad presses on the home screen sent to Couch's own window (no permission
  * needed for one's own window), the frames that follow each press timed like the HUD times them.
  * A result is only compared with the last one of the same script, so changing the script never
  * makes a run look better or worse.
@@ -29,7 +29,7 @@ class Benchmark(private val activity: Activity) {
     /** Runs [script] from where the home screen was reset to; [onDone] gets null when a real press stopped it. */
     fun run(onDone: (Result?) -> Unit) {
         if (running) return
-        val keys = INDEX_SCRIPT
+        val keys = SCRIPT_KEYS
         pressesNs = LongArray(keys.size)
         frames.clear()
         done = onDone
@@ -80,13 +80,20 @@ class Benchmark(private val activity: Activity) {
 
     companion object {
         /** Bumped whenever a script changes, so old results stop being compared. */
-        const val SCRIPT = 1
+        const val SCRIPT = 2
         private const val START_MS = 800L
         /** Slower than the 260 ms glide is long, so each press is measured on its own. */
         private const val GAP_MS = 300L
         private val D = KeyEvent.KEYCODE_DPAD_DOWN
         private val U = KeyEvent.KEYCODE_DPAD_UP
-        private val INDEX_SCRIPT = (List(20) { D } + List(20) { U }).let { it + it }
+        private val L = KeyEvent.KEYCODE_DPAD_LEFT
+        private val R = KeyEvent.KEYCODE_DPAD_RIGHT
+
+        /**
+         * From the hero: across the big tiles, down through the others (the page glides), back across
+         * them, up to the top (the page glides back) and left to the hero; twice.
+         */
+        private val SCRIPT_KEYS = listOf(R, R, D, D, D, D, L, L, R, R, U, U, U, U, L, L).let { it + it }
 
         /** Frame times in 2 ms buckets from 0 to 32 ms; the last bucket holds everything slower. */
         fun histogram(frames: List<Frame>): IntArray {
@@ -95,7 +102,7 @@ class Benchmark(private val activity: Activity) {
             return buckets
         }
 
-        /** Where the last result is kept; the key predates the one layout, so earlier runs still compare. */
+        /** Where the last result is kept; a new script bumps [SCRIPT], so older results stop being compared. */
         private const val LAST = "bench:index"
 
         /** The last result with the current script, or null. */

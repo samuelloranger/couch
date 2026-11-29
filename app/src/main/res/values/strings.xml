@@ -8,7 +8,6 @@
 
     <!-- Home -->
     <string name="section_inputs">Inputs</string>
-    <string name="index_home">Home</string>
     <string name="section_apps">Apps</string>
     <string name="input_offer">Switch to %1$s</string>
     <string name="input_disconnected">Disconnected</string>
@@ -18,72 +17,15 @@
     <string name="screen_unavailable">This TV has no screen for that</string>
     <string name="launch_failed">Couldn’t open %1$s</string>
     <string name="settings">Settings</string>
-    <string name="now_playing_paused">Paused</string>
-    <string name="now_playing_previous">Previous</string>
-    <string name="now_playing_play_pause">Play or pause</string>
-    <string name="now_playing_next">Next</string>
-    <string name="now_playing_time">%1$s / %2$s</string>
     <string name="channel_recommended">Recommended</string>
 
-    <!-- Index layout -->
+    <!-- Home screen -->
     <string name="index_minutes">%1$d min</string>
     <string name="index_hours">%1$dh</string>
-    <string name="index_hours_minutes">%1$dh %2$02dm</string>
-    <string name="index_days_hours">%1$dd %2$dh</string>
-    <string name="index_under_minute">&lt; 1 min</string>
-    <string name="index_none">—</string>
-    <string name="index_week_line">%1$s · last opened %2$s</string>
-    <string name="index_week">Last 7 days</string>
-    <string name="index_today">today</string>
-    <string name="index_yesterday">yesterday</string>
-    <string name="index_day_at">%1$s at %2$s</string>
-    <string name="index_not_opened">Not opened this week</string>
-    <string name="index_key_ok">OK</string>
-    <string name="index_open_in">Open in %1$s</string>
-    <string name="index_position">%1$d / %2$d</string>
-    <string name="index_allow_usage">Allow usage access</string>
-    <string name="index_allow_usage_why">to see screen time per app</string>
-    <string name="index_menu_hint">Hold OK for options</string>
     <string name="sheet_manage">Manage</string>
     <string name="sheet_uninstall_note">Android asks to confirm</string>
     <string name="sheet_week">%1$s this week</string>
     <string name="sheet_in_folder">in %1$s</string>
-    <string name="index_no_channel">No channel on this TV</string>
-    <string name="index_range">%1$d° / %2$d°</string>
-    <string name="index_ethernet">Ethernet</string>
-    <string name="index_wifi">Wi-Fi</string>
-    <string name="index_offline">Offline</string>
-    <string name="index_rate">"↓ %1$s  ↑ %2$s"</string>
-    <string name="index_rate_unit">KB/s</string>
-    <string name="index_rate_unit_mb">MB/s</string>
-    <string name="index_percent">%1$d%%</string>
-    <string name="index_memory">memory used</string>
-    <string name="index_storage">storage, %1$s free</string>
-    <string name="index_uptime">since restart</string>
-    <string name="index_adb">ADB</string>
-    <string name="index_adb_on">on</string>
-
-    <!-- Search, in the app list's place -->
-    <string name="search">Search</string>
-    <string name="search_hint">Type, or use your phone</string>
-    <string name="search_voice">Voice search</string>
-    <string name="search_voice_unavailable">This TV has no voice search</string>
-    <string name="search_tv_for">Search the TV for “%1$s”</string>
-    <string name="search_nothing">No app named “%1$s”. Press down, then OK, to search the TV</string>
-    <string name="search_letter_other">Other</string>
-    <plurals name="search_letter_header">
-        <item quantity="one">App starting with %1$s · %2$d</item>
-        <item quantity="other">Apps starting with %1$s · %2$d</item>
-    </plurals>
-    <plurals name="search_other_header">
-        <item quantity="one">Other app · %1$d</item>
-        <item quantity="other">Other apps · %1$d</item>
-    </plurals>
-    <plurals name="search_letter_state">
-        <item quantity="one">%1$s, %2$d app</item>
-        <item quantity="other">%1$s, %2$d apps</item>
-    </plurals>
-    <string name="search_letters">Letters, A to Z</string>
 
     <!-- Card menus and reordering -->
     <string name="menu_hide">Hide</string>
@@ -98,15 +40,6 @@
     <string name="menu_remove_folder">Remove folder</string>
     <string name="folder_default_name">Folder</string>
     <string name="folder_name_hint">Folder name</string>
-    <string name="folder_spotlight_help">Press Right to pick an app. Long-press the folder to rename it or remove it.</string>
-    <plurals name="folder_apps">
-        <item quantity="one">1 app</item>
-        <item quantity="other">%1$d apps</item>
-    </plurals>
-    <plurals name="folder_spotlight">
-        <item quantity="one">Folder · 1 app</item>
-        <item quantity="other">Folder · %1$d apps</item>
-    </plurals>
 
     <!-- Icon picker -->
     <string name="picker_title">Icon for %1$s</string>
@@ -221,7 +154,7 @@
     <string name="setup_notifications">Notification access</string>
     <string name="setup_notifications_help">Shows what’s playing in the top bar and, on Fire TV, the recommendations apps post. If the TV has no screen for it: adb shell cmd notification allow_listener cloud.samlo.couch/cloud.samlo.couch.MediaListener</string>
     <string name="setup_usage">Usage access</string>
-    <string name="setup_usage_help">Screen time in the Index layout and the Recent row. If the TV has no screen for it: adb shell appops set cloud.samlo.couch GET_USAGE_STATS allow</string>
+    <string name="setup_usage_help">Screen time on the home screen. If the TV has no screen for it: adb shell appops set cloud.samlo.couch GET_USAGE_STATS allow</string>
     <string name="setup_channels">TV listings</string>
     <string name="setup_channels_help">The preview channels apps publish (YouTube, Jellyfin and others). If the TV has no screen for it: adb shell pm grant cloud.samlo.couch android.permission.READ_TV_LISTINGS</string>
     <string name="long_sleep">After a long sleep</string>
@@ -466,7 +399,7 @@
     <string name="bench_delta">%1$s%2$d ms</string>
     <string name="bench_meta">slow frames: %1$d/%2$d · %3$s · Android %4$s · Couch %5$s</string>
     <string name="bench_close">Press any key to close.</string>
-    <string name="bench_index">INDEX</string>
+    <string name="bench_home">MOSAIC</string>
     <!-- Godmode's live readings; the spaces align the monospace columns. -->
     <string name="readout_ram">"RAM       %1$d%% used"</string>
     <string name="readout_storage">"STORAGE   %1$s free"</string>
@@ -527,7 +460,7 @@ It lets Couch change the TV-wide settings on this page. It lasts until Couch is 
     <string name="tvs_share">Share with other TVs</string>
     <string name="tvs_share_help">Lets the TVs you pair see how long each app was used here, and keeps settings the same on all of them: a change on one reaches the others. Channels, inputs and the remote stay per TV. Off by default; turning it off stops all of it.</string>
     <string name="tvs_scope">Screen time shows</string>
-    <string name="tvs_scope_help">In Index, either this TV alone or every paired TV added together. Apps match by package, or by name when the package differs.</string>
+    <string name="tvs_scope_help">On the home screen, either this TV alone or every paired TV added together. Apps match by package, or by name when the package differs.</string>
     <string name="tvs_scope_this">This TV</string>
     <string name="tvs_scope_all">All TVs</string>
     <string name="tvs_name">This TV’s name</string>
@@ -692,9 +625,7 @@ It lets Couch change the TV-wide settings on this page. It lasts until Couch is 
     <string name="menu_stopped">Stopped</string>
     <string name="menu_cache_cleared">Cache cleared</string>
     <string name="menu_shell_failed">Couch can’t do that on this TV</string>
-    <string name="move_hint">▲▼ move · OK drop · Back undo</string>
     <string name="text_popover_hint">OK saves · Back cancels</string>
-    <string name="choose_channel_label">%1$s. Choose channel</string>
 
     <!-- Home Assistant -->
     <string name="section_home">Home</string>
@@ -715,14 +646,14 @@ It lets Couch change the TV-wide settings on this page. It lasts until Couch is 
     <string name="home_state_offline">Offline</string>
     <string name="home_dimming">◀  %1$d %%  ▶</string>
     <string name="hass_title">Home Assistant</string>
-    <string name="hass_hint">Up to six lights, plugs and appliances in a row at the top of the Index. OK switches a light or plug, holding OK dims a light.</string>
-    <string name="hass_help">Lights, plugs and appliances on the Index</string>
+    <string name="hass_hint">Up to six lights, plugs and appliances in a row at the top of the home screen. OK switches a light or plug, holding OK dims a light.</string>
+    <string name="hass_help">Lights, plugs and appliances on the home screen</string>
     <string name="hass_connection">Connection</string>
     <string name="hass_connect">Connect</string>
     <string name="hass_connect_help">Scan the code with your phone and paste a long-lived access token, made in Home Assistant under your profile, Security.</string>
     <string name="hass_not_connected">Not connected</string>
     <string name="hass_forget">Disconnect</string>
-    <string name="hass_forget_help">Forgets the address and the token; the row leaves the Index.</string>
+    <string name="hass_forget_help">Forgets the address and the token; the row leaves the home screen.</string>
     <string name="hass_loading">Reading your devices…</string>
     <string name="hass_unreachable">Home Assistant can\'t be reached. Check that it is running, then come back to this page.</string>
     <string name="hass_in_row">In the row (%1$d of %2$d)</string>
@@ -807,4 +738,13 @@ It lets Couch change the TV-wide settings on this page. It lasts until Couch is 
     <string name="gallery_use_none">Add an image first</string>
     <string name="gallery_use_already">Already using your images</string>
     <string name="keys_rail">▶  Open group  ·  Back  Close</string>
+
+    <!-- Mosaic home -->
+    <string name="weather_max">max %1$d°</string>
+    <string name="weather_min">min %1$d°</string>
+    <string name="mosaic_others">OTHERS · %1$d · A → Z</string>
+    <string name="mosaic_resume_line">Resume · %1$s</string>
+    <string name="mosaic_left_min">%1$d min left</string>
+    <string name="mosaic_left_hours">%1$dh %2$02dm left</string>
+    <string name="mosaic_move_hint">◀▶▲▼ move · OK drop · Back undo</string>
 </resources>

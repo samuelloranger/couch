@@ -9,7 +9,7 @@ import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
 /**
- * Home Assistant's REST API, for the Index's row of lights and plugs. Blocking: call from a worker
+ * Home Assistant's REST API, for the home screen's row of lights and plugs. Blocking: call from a worker
  * thread. The token lives in Couch's private preferences, never in `config.json`, so a config
  * backup or an ADB pull doesn't carry it.
  */

@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.drawable.Drawable
+import android.os.Bundle
 import android.widget.Toast
 import cloud.samlo.couch.R
 
@@ -32,23 +33,26 @@ class Tile(
     val iconWide: Boolean = false,
     /** Launches instead of [intent] when set (Fire TV recommendations); [intent] stays the fallback. */
     private val pendingIntent: PendingIntent? = null,
+    /** A program's full length, so the time left can be said; 0 when the app doesn't say. */
+    val durationMs: Long = 0L,
 ) {
     enum class Kind { APP, INPUT, PROGRAM }
 
     /** Changes when the card would look different, so unchanged rows are not rebuilt. */
     val signature: String get() = "$key|$label|$subtitle|$imageUrl|$dimmed|$iconRes|$cardColor|${(progress * 100).toInt()}|${banner?.generationId}"
 
-    fun launch(context: Context) {
+    /** [options] is an activity transition, such as a scale-up from the card that was pressed. */
+    fun launch(context: Context, options: Bundle? = null) {
         if (pendingIntent != null) {
             try {
-                pendingIntent.send()
+                pendingIntent.send(context, 0, null, null, null, null, options)
                 return
             } catch (e: PendingIntent.CanceledException) {
                 // The app withdrew it: open the app instead.
             }
         }
         try {
-            context.startActivity(intent)
+            context.startActivity(intent, options)
         } catch (e: ActivityNotFoundException) {
             failed(context)
         } catch (e: SecurityException) {

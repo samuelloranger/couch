@@ -11,8 +11,7 @@ import cloud.samlo.couch.ui.Tokens
 import cloud.samlo.couch.ui.dp
 
 /**
- * A folder's apps, where the channel row sits: a 3-column grid of app cards, two rows in view.
- * Like the app list it never scrolls: a folder with more apps glides the grid by translation when
+ * A folder's apps: a 3-column grid of app cards, two rows in view. It never scrolls: a folder with more apps glides the grid by translation when
  * focus reaches a row below the second, so a move costs no layout pass.
  */
 @SuppressLint("ViewConstructor")
@@ -108,7 +107,7 @@ class FolderGrid(context: Context, private val makeCard: (Tile) -> Card) : Frame
         const val COL_GAP = 20
         const val ROW_GAP = 14
 
-        /** The grid on the Index canvas, the ring's room included. */
+        /** The grid's size, the ring's room included. */
         const val W = Tokens.APP_W * COLUMNS + COL_GAP * (COLUMNS - 1) + 2 * Tokens.RING_INSET
         const val H = Tokens.APP_H * ROWS + ROW_GAP * (ROWS - 1) + 2 * Tokens.RING_INSET
     }

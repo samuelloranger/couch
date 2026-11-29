@@ -1,5 +1,6 @@
 package cloud.samlo.couch.index
 
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
@@ -19,7 +20,7 @@ import cloud.samlo.couch.ui.Type
 import cloud.samlo.couch.ui.dpf
 
 /**
- * One device in the Index's Home Assistant row: a bulb, a plug or an appliance in a small circle,
+ * One device in the Home Assistant row: a bulb, a plug or an appliance in a small circle,
  * then its short name over its [status] (a brightness, Off, time left). A light that is on turns
  * gold, a plug that is on or an appliance that runs takes the accent, and one Home Assistant
  * reports unavailable dims with an amber dot. Drawn in one view so a state change is a
@@ -81,18 +82,20 @@ class HomePill(context: Context, val entityId: String, private val actions: Acti
         strokeCap = Paint.Cap.ROUND
     }
     private val text = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = Fonts.hanken(context, 500)
-        textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, Type.CAPTION, resources.displayMetrics)
+        typeface = Fonts.hanken(context, 700)
+        textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, Type.LABEL, resources.displayMetrics)
     }
     private val small = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = Fonts.hanken(context, 500)
         textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, Type.CAPTION, resources.displayMetrics)
     }
     private val rect = RectF()
+    // A 40dp icon area (the disc and its padding), a 12dp corner and a bolder name.
     private val padStart = context.dpf(4f)
-    private val disc = context.dpf(20f)
-    private val gap = context.dpf(5f)
-    private val padEnd = context.dpf(9f)
+    private val disc = context.dpf(32f)
+    private val gap = context.dpf(6f)
+    private val padEnd = context.dpf(14f)
+    private val corner = context.dpf(CORNER)
     /** Widest the name may draw, in pixels; a longer one ends in an ellipsis. */
     var labelLimit = Int.MAX_VALUE
         set(value) {
@@ -103,6 +106,9 @@ class HomePill(context: Context, val entityId: String, private val actions: Acti
     /** The name and status as drawn, cut to [labelLimit]. */
     private var shown: CharSequence = ""
     private var shownStatus: CharSequence = ""
+    private var bgShown = 0
+    private var bgTarget = 0
+    private var bgAnim: ValueAnimator? = null
     /** Set when a hold turned into dimming, so its key-up doesn't also switch the light. */
     private var held = false
 
@@ -119,11 +125,11 @@ class HomePill(context: Context, val entityId: String, private val actions: Acti
         invalidate()
     }
 
-    /** Width with the whole name and status, whatever [labelLimit] is. */
-    fun naturalWidth(): Int = Math.ceil((padStart + disc + gap + padEnd).toDouble()).toInt() + labelWidth()
-
-    /** The wider of the two lines. */
-    fun labelWidth(): Int = Math.ceil(maxOf(text.measureText(label), small.measureText(status)).toDouble()).toInt()
+    /** The width with names and status cut to [limit] pixels: what the pill is when [labelLimit] is that. */
+    fun naturalWidthWith(limit: Int): Int {
+        val lines = maxOf(minOf(text.measureText(label), limit.toFloat()), minOf(small.measureText(status), limit.toFloat()))
+        return Math.ceil((padStart + disc + gap + padEnd + lines).toDouble()).toInt()
+    }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val limit = labelLimit.toFloat()
@@ -146,14 +152,14 @@ class HomePill(context: Context, val entityId: String, private val actions: Acti
             else -> OFF
         }
         rect.set(0f, 0f, width.toFloat(), h)
-        fill.color = background(state)
-        canvas.drawRoundRect(rect, h / 2, h / 2, fill)
+        fill.color = shownBackground(state)
+        canvas.drawRoundRect(rect, corner, corner, fill)
         if (isFocused) {
             val w = context.dpf(2f)
             stroke.strokeWidth = w
             stroke.color = Tokens.ring
             rect.inset(w / 2, w / 2)
-            canvas.drawRoundRect(rect, rect.height() / 2, rect.height() / 2, stroke)
+            canvas.drawRoundRect(rect, corner, corner, stroke)
         }
 
         val cx = padStart + disc / 2
@@ -161,7 +167,7 @@ class HomePill(context: Context, val entityId: String, private val actions: Acti
         fill.color = disc(state)
         canvas.drawCircle(cx, cy, disc / 2, fill)
         val glyph = if (on) lit else off
-        val half = context.dpf(6.5f)
+        val half = context.dpf(9f)
         glyph.setBounds((cx - half).toInt(), (cy - half).toInt(), (cx + half).toInt(), (cy + half).toInt())
         glyph.setTint(icon(state))
         glyph.draw(canvas)
@@ -227,6 +233,33 @@ class HomePill(context: Context, val entityId: String, private val actions: Acti
         return super.onKeyUp(keyCode, event)
     }
 
+    /** The plate's colour eases to a new state's (200 ms); the first one, or animations off, jumps. */
+    private fun shownBackground(state: Int): Int {
+        val target = background(state)
+        if (target == bgTarget) return bgShown
+        bgTarget = target
+        bgAnim?.cancel()
+        if (bgShown == 0 || !ValueAnimator.areAnimatorsEnabled()) {
+            bgShown = target
+        } else {
+            bgAnim = ValueAnimator.ofArgb(bgShown, target).apply {
+                duration = Tokens.APPEAR_MS
+                interpolator = Tokens.ease
+                addUpdateListener {
+                    bgShown = it.animatedValue as Int
+                    invalidate()
+                }
+                start()
+            }
+        }
+        return bgShown
+    }
+
+    override fun onDetachedFromWindow() {
+        bgAnim?.cancel()
+        super.onDetachedFromWindow()
+    }
+
     private fun background(state: Int) = when (state) {
         OFFLINE -> OFFLINE_BG
         LIT -> GOLD_BG
@@ -261,6 +294,7 @@ class HomePill(context: Context, val entityId: String, private val actions: Acti
     companion object {
         /** Hanken's line box is roomy: the two lines sit this much closer than it would put them. */
         private const val LINE_OVERLAP = 3f
+        private const val CORNER = 12f
         private const val OFF = 0
         private const val LIT = 1
         private const val POWERED = 2
