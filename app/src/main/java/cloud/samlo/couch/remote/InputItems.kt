@@ -44,9 +44,9 @@ object InputItems {
             device(context, home, id, label, section)
         }
         return Loaded(
-            // Couch's own rows (Continue watching, folders) stand for no app to open here.
+            // A folder stands for no app to open here.
             devices + data.inputs.map { PanelItem.of(it, inputs, null) } +
-                data.entries.filterNot { it.continues || it.isFolder }.map { PanelItem.of(it.app, apps, it.icon) },
+                data.entries.filterNot { it.isFolder }.map { PanelItem.of(it.app, apps, it.icon) },
             url, ids,
         )
     }

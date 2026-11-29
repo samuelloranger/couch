@@ -11,7 +11,7 @@ import java.io.File
 import java.text.Collator
 import java.util.Locale
 
-/** The Apps row: every TV-launchable app but Couch itself, pinned ones first, then by name. */
+/** Every TV-launchable app but Couch itself, pinned ones first, then by name. */
 object AppSource {
     fun tiles(
         context: Context,
@@ -34,6 +34,13 @@ object AppSource {
             .map { (info, label) -> tile(context, info, label, iconsDir, w, h, radius) }
     }
 
+    /** One app's tile at another size (a big tile, the hero); null when the app is gone or hidden. */
+    fun tileFor(context: Context, config: Config, iconsDir: File?, pkg: String, w: Int, h: Int, radius: Float): Tile? {
+        val pm = context.packageManager
+        val info = launchable(pm).firstOrNull { it.activityInfo.packageName == pkg } ?: return null
+        return tile(context, info, config.names[pkg] ?: info.loadLabel(pm).toString(), iconsDir, w, h, radius)
+    }
+
     /** Every app that shows up in a TV launcher, one entry per package. */
     fun launchable(pm: PackageManager): List<ResolveInfo> =
         pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER), 0)
@@ -54,6 +61,8 @@ object AppSource {
             Banners.custom(iconsDir, pkg, w, h, context, radius)
                 ?: (info.activityInfo.loadBanner(pm) ?: info.activityInfo.applicationInfo.loadBanner(pm))
                     ?.let { Banners.render(it, w, h, radius) }
+                // No banner: the icon on its own colour, drawn at the tile's size like a banner.
+                ?: Banners.iconTile(info.loadIcon(pm), w, h, radius)
         }
         val intent = (pm.getLeanbackLaunchIntentForPackage(pkg)
             ?: Intent(Intent.ACTION_MAIN).setClassName(pkg, info.activityInfo.name))

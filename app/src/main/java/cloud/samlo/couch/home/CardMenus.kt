@@ -29,7 +29,7 @@ import cloud.samlo.couch.ui.Popover
 import kotlin.concurrent.thread
 
 /**
- * The long-press menu. An app's is a sheet over the Index's right column ([AppSheet]): arrange tiles
+ * The long-press menu. An app's is a sheet in a panel sliding in over the home screen ([AppSheet]): arrange tiles
  * (pin, move, folder, hide), a Manage list (rename, force stop, clear cache, app info) and Uninstall
  * alone at the foot; the folder list is a second page of the same sheet. A program card's menu is a
  * small popover beside the card, opening its app or that app's page, and a folder row has its own, to
@@ -40,9 +40,9 @@ class CardMenus(
     private val config: () -> Config,
     private val files: UserFiles,
     private val apps: () -> List<Tile>,
-    /** Lifts the app out of the Index list so up and down move it: the dialog-free Move. */
+    /** Lifts the app so the D-pad moves it among the big tiles: the dialog-free Move. */
     private val onMove: (Tile) -> Unit,
-    /** Shows a sheet over the Index's column, or turns the open one to this page; focus returns to the view. */
+    /** Shows a sheet over the home screen, or turns the open one to this page; focus returns to the view. */
     private val showSheet: (AppSheet.Spec, View) -> Unit,
     private val closeSheet: () -> Unit,
     /** The app's screen time this week, as the list writes it, or null. */
@@ -102,7 +102,7 @@ class CardMenus(
             activity.getString(if (pinned) R.string.menu_unpin else R.string.menu_pin),
         ) { pin(tile) }
         // An app in a folder is not a row of the list, so there is no place to move it to.
-        if (folder == null && apps().count { (it.key in config().pinnedApps) == pinned } > 1) {
+        if (folder == null && apps().any { it.key == tile.key } && apps().count { (it.key in config().pinnedApps) == pinned } > 1) {
             tiles += Popover.Item(R.drawable.ic_menu_move, activity.getString(R.string.menu_move)) { onMove(tile) }
         }
         val folderLabel = activity.getString(if (folder == null) R.string.menu_add_to_folder else R.string.menu_remove_from_folder)

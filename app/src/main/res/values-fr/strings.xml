@@ -818,4 +818,13 @@ Elle permet à Couch de changer les réglages de toute la télé sur cette page.
     <string name="gallery_use_none">Ajoute d’abord une image</string>
     <string name="gallery_use_already">Tes images sont déjà utilisées</string>
     <string name="keys_rail">▶  Ouvrir le groupe  ·  Retour  Fermer</string>
+
+    <!-- Accueil en mosaïque -->
+    <string name="weather_max">max %1$d°</string>
+    <string name="weather_min">min %1$d°</string>
+    <string name="mosaic_others">LES AUTRES · %1$d · A → Z</string>
+    <string name="mosaic_resume_line">Reprendre · %1$s</string>
+    <string name="mosaic_left_min">%1$d min restantes</string>
+    <string name="mosaic_left_hours">%1$d h %2$02d restantes</string>
+    <string name="mosaic_move_hint">◀▶▲▼ déplacer · OK déposer · Retour annuler</string>
 </resources>

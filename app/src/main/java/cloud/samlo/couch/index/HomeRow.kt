@@ -17,23 +17,26 @@ import cloud.samlo.couch.ui.appear
 import cloud.samlo.couch.ui.dp
 import cloud.samlo.couch.ui.reveal
 
-/**
- * Where the Home Assistant row starts: at the right column when it ends there with every name
- * whole before [limit] (the top-right cluster's left edge), else at the list's edge, which is free
- * above the list. All values in the same unit.
- */
-object HomeRowPlacement {
-    fun startX(width: Int, columnX: Int, listX: Int, limit: Int): Int =
-        if (columnX + width <= limit) columnX else listX
+/** How many pills of [widths] fit in [available] pixels with [gap] between them: as many as can, in order. */
+object HomeRowFit {
+    fun count(widths: List<Int>, gap: Int, available: Int): Int {
+        var used = 0
+        widths.forEachIndexed { i, w ->
+            used += w + if (i > 0) gap else 0
+            if (used > available) return i
+        }
+        return widths.size
+    }
 }
 
 /**
- * The Index's Home Assistant row, top left: up to six devices, lights, then plugs, then
- * appliances, each pill showing its own state. States are read when the Index shows, when focus comes up to the row and
- * after each command, never on a timer; see [HassDevices].
+ * The Home Assistant row: up to six devices, lights, then plugs, then appliances, each pill
+ * showing its own state. [big] is the Mosaic header's form (taller pills, a plain gap, no rules,
+ * and only as many pills as [fitCount] leaves room for). States are read when the home screen shows,
+ * when focus comes up to the row and after each command, never on a timer; see [HassDevices].
  */
 @SuppressLint("ViewConstructor")
-class HomeRow(context: Context, hass: HomeAssistant) : LinearLayout(context), HomePill.Actions {
+class HomeRow(context: Context, hass: HomeAssistant, private val big: Boolean = false) : LinearLayout(context), HomePill.Actions {
     private val devices = HassDevices(hass) { apply() }
     /** Lights, plugs and appliances, each in its own group with a rule between them. */
     private val groups = List(3) { group() }
@@ -80,11 +83,28 @@ class HomeRow(context: Context, hass: HomeAssistant) : LinearLayout(context), Ho
         val pills = pills()
         if (pills.isEmpty()) return 0
         val rules = dividers.count { it.visibility == VISIBLE } * context.dp(1 + 2 * DIVIDER_SPACE)
-        val gaps = groups.sumOf { (it.childCount - 1).coerceAtLeast(0) } * context.dp(GAP)
+        val gaps = if (big) (pills.size - 1) * context.dp(BIG_GAP) else groups.sumOf { (it.childCount - 1).coerceAtLeast(0) } * context.dp(GAP)
         return paddingLeft + paddingRight + rules + gaps + pills.sumOf { it.naturalWidth() }
     }
 
-    fun pills(): List<HomePill> = groups.flatMap { g -> (0 until g.childCount).map { g.getChildAt(it) as HomePill } }
+    /** The pills showing, in order; the ones [fitCount] left out are gone. */
+    fun pills(): List<HomePill> = everyPill().filter { it.visibility == VISIBLE }
+
+    private fun everyPill(): List<HomePill> = groups.flatMap { g -> (0 until g.childCount).map { g.getChildAt(it) as HomePill } }
+
+    /**
+     * Shows as many pills as fit in [available] pixels (padding included), each name cut to
+     * [BIG_MAX_LABEL] dp; the rest are left out. Worked out from the full widths, so every layout
+     * pass lands on the same answer.
+     */
+    fun fitCount(available: Int) {
+        val all = everyPill()
+        all.forEach { it.labelLimit = context.dp(BIG_MAX_LABEL) }
+        val room = available - paddingLeft - paddingRight
+        val shown = HomeRowFit.count(all.map { it.naturalWidthWith(context.dp(BIG_MAX_LABEL)) }, context.dp(BIG_GAP), room)
+        // Only a changed visibility asks for another layout pass, so a settled row stays settled.
+        all.forEachIndexed { i, pill -> pill.visibility = if (i < shown) VISIBLE else GONE }
+    }
 
     /** Where focus lands coming up from the apps: the pill last used, else the first. */
     fun entry(): View? = lastFocused?.takeIf { it.parent != null } ?: pills().firstOrNull()
@@ -142,7 +162,7 @@ class HomeRow(context: Context, hass: HomeAssistant) : LinearLayout(context), Ho
         groups.forEach { it.removeAllViews() }
         lastFocused = null
         devices.ids.forEach { id ->
-            val pill = HomePill(context, id, this).apply {
+            val pill = HomePill(context, id, this, big).apply {
                 setOnFocusChangeListener { v, has ->
                     if (has) {
                         lastFocused = v as HomePill
@@ -153,21 +173,26 @@ class HomeRow(context: Context, hass: HomeAssistant) : LinearLayout(context), Ho
                 }
             }
             val into = groups[HassDevice.order(id)]
-            into.addView(pill, LayoutParams(LayoutParams.WRAP_CONTENT, context.dp(PILL_H)).apply {
-                if (into.childCount > 0) marginStart = context.dp(GAP)
+            into.addView(pill, LayoutParams(LayoutParams.WRAP_CONTENT, context.dp(pillHeight)).apply {
+                if (into.childCount > 0) marginStart = context.dp(if (big) BIG_GAP else GAP)
             })
         }
-        // A rule only between two groups that both have pills.
+        // A rule only between two groups that both have pills; the big form uses a plain gap instead.
         val filled = groups.map { it.childCount > 0 }
         dividers.forEachIndexed { i, rule ->
             val before = filled.take(i + 1).any { it }
-            rule.visibility = if (before && filled[i + 1]) VISIBLE else GONE
+            rule.visibility = if (before && filled[i + 1] && !big) VISIBLE else GONE
+        }
+        if (big) {
+            groups.forEachIndexed { i, group ->
+                (group.layoutParams as LayoutParams).marginStart = if (i > 0 && group.childCount > 0 && filled.take(i).any { it }) context.dp(BIG_GAP) else 0
+            }
         }
         apply()
     }
 
     private fun apply() {
-        pills().forEach { pill ->
+        everyPill().forEach { pill ->
             val d = devices[pill.entityId]
             pill.label = names[pill.entityId]?.takeIf { it.isNotBlank() }
                 ?: HassJson.shortName(d?.name ?: pill.entityId.substringAfter('.'))
@@ -197,9 +222,15 @@ class HomeRow(context: Context, hass: HomeAssistant) : LinearLayout(context), Ho
         clipToPadding = false
     }
 
+    private val pillHeight = if (big) BIG_PILL_H else PILL_H
+
     private companion object {
         const val PILL_H = IndexTokens.HOME_ROW_H
+        const val BIG_PILL_H = 46
         const val GAP = 6
+        const val BIG_GAP = 12
+        /** The widest a big pill's name or status draws, in dp, before it ends in an ellipsis. */
+        const val BIG_MAX_LABEL = 130
         const val DIVIDER_SPACE = 9
     }
 }

@@ -31,6 +31,8 @@ object IndexTokens {
     const val LIST_ROW_H = 32
     const val LIST_ROW_PITCH = 37
     const val LIST_ICON = 22
+    /** An app icon's corner radius, wherever it shows small. */
+    const val ICON_RADIUS = 5f
     const val LIST_H = 11 * LIST_ROW_PITCH
     /** Where the list starts fading out, from its top: only the partial last row sits in it. */
     const val LIST_FADE_Y = LIST_H * 92 / 100
