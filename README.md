@@ -25,8 +25,8 @@ Couch instead of the stock home screen.
 
 <p align="center">
   <img src="docs/screenshots/home.jpg" alt="The Mosaic home screen" width="32%">
-  <img src="docs/screenshots/channel.jpg" alt="Moving along an app's channel" width="32%">
-  <img src="docs/screenshots/settings.jpg" alt="Customize" width="32%">
+  <img src="docs/screenshots/others.jpg" alt="Focus in the other apps, sorted A to Z, with the name under the focused tile" width="32%">
+  <img src="docs/screenshots/settings.jpg" alt="Customize, on the interface size setting" width="32%">
 </p>
 
 ## Why

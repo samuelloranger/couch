@@ -37,16 +37,16 @@ features:
     <figcaption>Home: Resume, your most used apps as big tiles, the rest A to Z.</figcaption>
   </figure>
   <figure>
-    <img src="./screenshots/channel.jpg" alt="Moving along an app's channel, with the program's title and synopsis above the cards" loading="lazy">
-    <figcaption>Preview channels from the apps you use.</figcaption>
+    <img src="./screenshots/others.jpg" alt="Focus in the other apps, sorted A to Z, with the name under the focused tile" loading="lazy">
+    <figcaption>The other apps, A to Z; the page glides only when it has to.</figcaption>
   </figure>
   <figure>
-    <img src="./screenshots/settings.jpg" alt="The Customize settings screen" loading="lazy">
-    <figcaption>Customize: every option, from the remote.</figcaption>
+    <img src="./screenshots/settings.jpg" alt="The Customize settings screen, on the interface size setting" loading="lazy">
+    <figcaption>Customize: every option from the remote, the interface size included.</figcaption>
   </figure>
   <figure>
     <img src="./screenshots/menu.jpg" alt="The long-press menu on an app" loading="lazy">
-    <figcaption>Long-press an app to rename or hide it.</figcaption>
+    <figcaption>Long-press an app: pin, move, rename, hide.</figcaption>
   </figure>
 </div>
 
