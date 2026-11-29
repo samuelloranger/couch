@@ -1,6 +1,10 @@
 package cloud.samlo.couch.settings
 
 import cloud.samlo.couch.ui.Fonts
+import cloud.samlo.couch.ui.safeVPx
+import cloud.samlo.couch.ui.canvasW
+import cloud.samlo.couch.ui.safeH
+import cloud.samlo.couch.ui.safeHPx
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -19,7 +23,9 @@ import cloud.samlo.couch.data.Tile
 import cloud.samlo.couch.data.UserFiles
 import cloud.samlo.couch.ui.Card
 import cloud.samlo.couch.ui.Tokens
+import cloud.samlo.couch.ui.Transitions
 import cloud.samlo.couch.ui.Type
+import cloud.samlo.couch.ui.UiScale
 import cloud.samlo.couch.ui.dp
 
 /**
@@ -30,6 +36,15 @@ class IconPickerActivity : Activity() {
     private val files by lazy { UserFiles(this) }
     private val images by lazy { Images(this, Fetcher(this)) }
 
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(UiScale.wrap(base))
+    }
+
+    override fun finish() {
+        super.finish()
+        Transitions.leave(this, Transitions.Kind.PAGE)
+    }
+
     override fun onDestroy() {
         images.shutdown()
         super.onDestroy()
@@ -37,6 +52,7 @@ class IconPickerActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Transitions.enter(this, Transitions.Kind.PAGE)
         val config = Config.load(files.dir)
         Tokens.applyAccent(config.accent)
         val key = intent.getStringExtra(EXTRA_KEY) ?: return finish()
@@ -45,7 +61,7 @@ class IconPickerActivity : Activity() {
         val current = InputIcon.of(config.inputIcons[key])
         var focusTarget: Card? = null
         val grid = grid()
-        InputIcon.entries.chunked(COLUMNS).forEach { chunk ->
+        InputIcon.entries.chunked(columns()).forEach { chunk ->
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 clipChildren = false
@@ -91,29 +107,32 @@ class IconPickerActivity : Activity() {
             .apply { setOnClickListener { onPick() } }
     }
 
+    /** As many cards across as fit the safe area. */
+    private fun columns() = ((canvasW() - 2 * safeH() + Tokens.CARD_GAP) / (CARD_W + Tokens.CARD_GAP)).coerceAtLeast(1)
+
     private fun grid() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(dp(Tokens.OVERSCAN_H) - dp(Tokens.RING_INSET), dp(8), 0, dp(80))
+        setPadding(safeHPx() - dp(Tokens.RING_INSET), dp(8), 0, dp(80))
         clipChildren = false
         clipToPadding = false
     }
 
     private fun screen(inputName: String, grid: LinearLayout) = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(0, dp(Tokens.OVERSCAN_V + 10), 0, 0)
+        setPadding(0, safeVPx() + dp(10), 0, 0)
         addView(TextView(context).apply {
             text = getString(R.string.picker_title, inputName)
             textSize = Type.DISPLAY
             typeface = Fonts.hanken(context, 600)
             setTextColor(Tokens.textPrimary)
-            setPadding(dp(Tokens.OVERSCAN_H), 0, 0, 0)
+            setPadding(safeHPx(), 0, 0, 0)
         })
         addView(TextView(context).apply {
             text = getString(R.string.picker_hint)
             textSize = Type.LABEL
             typeface = Fonts.hanken(context, 500)
             setTextColor(Tokens.textMuted)
-            setPadding(dp(Tokens.OVERSCAN_H), dp(4), 0, dp(16))
+            setPadding(safeHPx(), dp(4), 0, dp(16))
         })
         addView(ScrollView(context).apply {
             isVerticalScrollBarEnabled = false
@@ -125,7 +144,6 @@ class IconPickerActivity : Activity() {
     companion object {
         private const val EXTRA_KEY = "key"
         private const val EXTRA_NAME = "name"
-        private const val COLUMNS = 5
         private const val CARD_W = 150
         private const val CARD_H = 84
 

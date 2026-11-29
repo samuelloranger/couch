@@ -169,6 +169,9 @@
     <string name="accent_sky">Sky</string>
     <string name="accent_coral">Coral</string>
     <string name="accent_white">White</string>
+    <string name="ui_scale">Interface size</string>
+    <string name="ui_scale_help">Draws Couch smaller so more fits on screen. The TV’s resolution doesn’t change.</string>
+    <string name="ui_scale_percent">%1$d%%</string>
 
     <!-- Settings: wallpaper -->
     <string name="wallpaper_source">Wallpaper</string>

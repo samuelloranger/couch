@@ -1,6 +1,10 @@
 package cloud.samlo.couch.remote
 
 import android.annotation.SuppressLint
+import cloud.samlo.couch.ui.canvasW
+import cloud.samlo.couch.ui.safeVPx
+import cloud.samlo.couch.ui.safeH
+import cloud.samlo.couch.ui.safeHPx
 import android.content.Context
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
@@ -67,7 +71,7 @@ class PanelView(
                     tallest = maxOf(tallest, c.measuredHeight)
                 }
             }
-            val most = resources.displayMetrics.heightPixels - 2 * context.dp(Tokens.OVERSCAN_V) - context.dp(HINT_H) -
+            val most = resources.displayMetrics.heightPixels - 2 * context.safeVPx() - context.dp(HINT_H) -
                 (if (paged) context.dp(TABS_H) else 0)
             setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), tallest.coerceAtMost(most))
         }
@@ -98,7 +102,7 @@ class PanelView(
         } else {
             // Solid as wide as the panel plus a margin, then a fade into the picture; the two
             // never overlap, so no pixel is blended twice.
-            val solid = context.dp(PANEL_W + Tokens.OVERSCAN_H + SCRIM_MARGIN)
+            val solid = context.dp(PANEL_W + SCRIM_MARGIN) + context.safeHPx()
             val gravity = if (end) Gravity.END else Gravity.START
             addView(FlatView(context).apply { setBackgroundColor(bg or SCRIM_ALPHA) }, LayoutParams(solid, LayoutParams.MATCH_PARENT, gravity))
             addView(
@@ -152,8 +156,8 @@ class PanelView(
         }, top = context.dp(10)))
         val width = if (grid) LayoutParams.MATCH_PARENT else context.dp(PANEL_W)
         addView(content, LayoutParams(width, LayoutParams.WRAP_CONTENT, (if (end) Gravity.END else Gravity.START) or Gravity.CENTER_VERTICAL).apply {
-            if (grid || end) rightMargin = context.dp(Tokens.OVERSCAN_H)
-            if (grid || !end) leftMargin = context.dp(Tokens.OVERSCAN_H)
+            if (grid || end) rightMargin = context.safeHPx()
+            if (grid || !end) leftMargin = context.safeHPx()
         })
         styleTabs()
     }
@@ -203,7 +207,7 @@ class PanelView(
     /** One grid line: [indices] of one [style], left to right; equal widths when the style has none of its own. */
     private fun line(column: LinearLayout, indices: List<Int>, style: PanelRow.Style) {
         val line = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-        val avail = resources.displayMetrics.widthPixels / resources.displayMetrics.density - 2 * Tokens.OVERSCAN_H
+        val avail = context.canvasW() - 2f * context.safeH()
         val shared = (avail - (style.cols - 1) * style.gapX) / style.cols
         val cell = if (style.w > 0) style.w.toFloat() else shared
         for (c in 0 until (if (style.w > 0) indices.size else style.cols)) {

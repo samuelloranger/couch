@@ -67,7 +67,7 @@ class FocusRow(context: Context) : HorizontalScrollView(context) {
         isFocusable = false
         descendantFocusability = FOCUS_AFTER_DESCENDANTS
         val padV = context.dp(10)
-        strip.setPadding(context.dp(Tokens.OVERSCAN_H) - context.dp(Tokens.RING_INSET), padV, context.dp(Tokens.OVERSCAN_H), padV)
+        strip.setPadding(context.safeHPx() - context.dp(Tokens.RING_INSET), padV, context.safeHPx(), padV)
         strip.clipChildren = false
         strip.clipToPadding = false
         addView(strip, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))

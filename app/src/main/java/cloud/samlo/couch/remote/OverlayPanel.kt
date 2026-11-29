@@ -9,6 +9,7 @@ import android.view.View
 import android.view.ViewTreeObserver
 import android.view.WindowManager
 import cloud.samlo.couch.ui.Tokens
+import cloud.samlo.couch.ui.UiScale
 import cloud.samlo.couch.ui.dpf
 
 /**
@@ -31,6 +32,7 @@ class OverlayPanel(
     private val windows = context.getSystemService(WindowManager::class.java)
     private val main = Handler(Looper.getMainLooper())
     private var view: PanelView? = null
+    private var ui: Context = context
     private var params: WindowManager.LayoutParams? = null
     private var rows: List<PanelRow> = emptyList()
     private var keys: List<String> = emptyList()
@@ -92,14 +94,16 @@ class OverlayPanel(
     }
 
     private fun build(items: List<PanelItem>, hint: String) {
+        // The window is the service's; the views inside it are drawn at the chosen interface size.
+        ui = UiScale.wrap(context)
         val style = items.map { PanelRow.Style.of(it, grid) }
-        rows = items.mapIndexed { i, it -> PanelRow(context, it, style[i]) }
+        rows = items.mapIndexed { i, it -> PanelRow(ui, it, style[i]) }
         keys = items.map { it.key }
         shownHint = hint
         val sections = PanelView.sections(items.map { it.section })
         val paged = !grid && sections.size > 1
         cursor = if (grid) null else PanelCursor(sections, paged)
-        val created = PanelView(context, rows, hint, end, grid, paged)
+        val created = PanelView(ui, rows, hint, end, grid, paged)
         created.onKey = ::onKey
         created.visibility = View.GONE
         created.mark(now)
@@ -139,7 +143,7 @@ class OverlayPanel(
         move(panel, index)
         focusable(true)
         panel.alpha = 0f
-        panel.content.translationX = context.dpf(if (end) SLIDE_DP else -SLIDE_DP)
+        panel.content.translationX = ui.dpf(if (end) SLIDE_DP else -SLIDE_DP)
         panel.visibility = View.VISIBLE
         panel.requestFocus()
         panel.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {

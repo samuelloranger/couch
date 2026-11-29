@@ -1,8 +1,11 @@
 package cloud.samlo.couch.settings
 
 import android.annotation.SuppressLint
+import cloud.samlo.couch.ui.safeVPx
+import cloud.samlo.couch.ui.safeHPx
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.graphics.Color
@@ -35,7 +38,9 @@ import cloud.samlo.couch.ui.dpf
 import cloud.samlo.couch.ui.plainChip
 import cloud.samlo.couch.ui.Popover
 import cloud.samlo.couch.ui.Tokens
+import cloud.samlo.couch.ui.Transitions
 import cloud.samlo.couch.ui.Type
+import cloud.samlo.couch.ui.UiScale
 import cloud.samlo.couch.ui.dp
 import org.json.JSONObject
 import java.util.UUID
@@ -62,13 +67,23 @@ class WallpaperGalleryActivity : Activity() {
     private var previewCard: View? = null
     private var actions: Popover? = null
 
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(UiScale.wrap(base))
+    }
+
+    override fun finish() {
+        super.finish()
+        Transitions.leave(this, Transitions.Kind.PAGE)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Transitions.enter(this, Transitions.Kind.PAGE)
         Tokens.applyAccent(Config.load(files.dir).accent)
         // The same frame as Customize's pages: breadcrumb, title and hint, the list, a key hint.
         frame = SettingsLayout(this)
         frame.useDescription(false)
-        frame.columnWidth(864)
+        frame.fullColumn()
         frame.breadcrumb.text = getString(R.string.breadcrumb, getString(R.string.settings_title), getString(R.string.group_look))
         frame.title.setText(R.string.gallery_title)
         frame.hint.setText(R.string.gallery_help)
@@ -250,8 +265,8 @@ class WallpaperGalleryActivity : Activity() {
             isClickable = true
             addView(image, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
             addView(name, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).apply {
-                leftMargin = dp(Tokens.OVERSCAN_H)
-                bottomMargin = dp(Tokens.OVERSCAN_V)
+                leftMargin = safeHPx()
+                bottomMargin = safeVPx()
             })
             setOnClickListener { closePreview() }
         }

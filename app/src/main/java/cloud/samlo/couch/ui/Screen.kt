@@ -16,3 +16,8 @@ fun Context.canvasH(): Int = (resources.displayMetrics.heightPixels / resources.
 fun Context.safeH(): Int = canvasW() * 5 / 100
 
 fun Context.safeV(): Int = canvasH() * 5 / 100
+
+/** [safeH] and [safeV] in pixels, for margins and padding. */
+fun Context.safeHPx(): Int = dp(safeH())
+
+fun Context.safeVPx(): Int = dp(safeV())
