@@ -12,7 +12,7 @@ import android.os.SystemClock
 import android.provider.Settings
 import java.net.Inet4Address
 
-/** One reading of the TV's state, for the Index footer. Rates need two readings, see [SystemInfo]. */
+/** One reading of the TV's state, for Godmode's readouts. Rates need two readings, see [SystemInfo]. */
 class SystemReading(
     val address: String?,
     /** NetworkCapabilities.TRANSPORT_*, or -1 offline. */

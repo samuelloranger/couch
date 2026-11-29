@@ -15,7 +15,7 @@ import cloud.samlo.couch.ui.Tokens
 
 /**
  * What the Input button lists: the Home Assistant row's devices, the TV's inputs, then the apps in
- * the Index list's order.
+ * the home screen's order.
  */
 object InputItems {
     /** The items, and the Home Assistant devices among them for [home] to follow. */
@@ -30,7 +30,8 @@ object InputItems {
         val files = UserFiles(context)
         val config = Config.load(files.dir)
         Tokens.applyAccent(config.accent)
-        val data = IndexBuilder.build(context, config, files.icons, withChannels = false)
+        // The panel shows icons and labels only: no banners, so the home screen's cached ones stay.
+        val data = IndexBuilder.build(context, config, files.icons, withChannels = false, banners = false)
         val inputs = context.getString(R.string.section_inputs)
         val apps = context.getString(R.string.section_apps)
 
@@ -44,9 +45,9 @@ object InputItems {
             device(context, home, id, label, section)
         }
         return Loaded(
-            // Couch's own rows (Continue watching, folders) stand for no app to open here.
+            // A folder stands for no app to open here.
             devices + data.inputs.map { PanelItem.of(it, inputs, null) } +
-                data.entries.filterNot { it.continues || it.isFolder }.map { PanelItem.of(it.app, apps, it.icon) },
+                data.entries.filterNot { it.isFolder }.map { PanelItem.of(it.app, apps, it.icon) },
             url, ids,
         )
     }

@@ -33,7 +33,7 @@ class Config {
     var accent: String = Accents.default
     var wallpaper: String = "daily"
     var clock24h = true
-    /** Show the programs apps publish as Watch Next, as the Index's first row. */
+    /** Show the programs apps publish as Watch Next, as the hero ("Resume") on the home screen. */
     var continueWatching = true
 
     // Wallpaper: "daily" (Bing photo of the day), "reddit", "gradient" or "custom" (wallpapers/)
@@ -61,7 +61,7 @@ class Config {
     /** Share screen time with the TVs this one is paired with, over the home network only. */
     var syncEnabled = false
 
-    /** With sync on: Index adds the other TVs' screen time to this one's. */
+    /** With sync on: the home screen adds the other TVs' screen time to this one's. */
     var syncAllTvs = true
 
     /** Godmode's update channel: pre-releases too, never older than what's installed. */
@@ -83,7 +83,7 @@ class Config {
     /** Home Assistant's base URL, such as `http://homeassistant.local:8123`; empty hides the row. */
     var homeAssistantUrl = ""
 
-    /** The lights and plugs in the Index's row, in order; at most [MAX_HOME_DEVICES]. */
+    /** The lights and plugs in the header's row, in order; at most [MAX_HOME_DEVICES]. */
     var homeDevices: List<String> = emptyList()
 
     /** Short names for the row's pills, by entity id; a missing one uses Home Assistant's name. */
@@ -138,7 +138,7 @@ class Config {
         const val DEFAULT_SUBREDDIT = "WidescreenWallpaper"
         const val HUD_OFF = "off"
 
-        /** The row is one line at the top of the Index; six pills fit beside the weather and chips by starting over the app list. */
+        /** The row is one line in the header; as many pills show as fit beside the weather and chips. */
         const val MAX_HOME_DEVICES = 6
 
         /** How long each frame took: slow frames stand out, and fast ones still show their headroom. */

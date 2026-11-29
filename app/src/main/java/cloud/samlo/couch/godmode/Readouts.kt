@@ -18,7 +18,9 @@ import cloud.samlo.couch.settings.SettingsContext
 import cloud.samlo.couch.settings.SettingsLayout
 import cloud.samlo.couch.ui.Tokens
 import cloud.samlo.couch.ui.Type
+import cloud.samlo.couch.ui.canvasW
 import cloud.samlo.couch.ui.dp
+import cloud.samlo.couch.ui.safeH
 import cloud.samlo.couch.ui.dpf
 
 /**
@@ -28,9 +30,7 @@ import cloud.samlo.couch.ui.dpf
  */
 internal object Readouts {
     private const val EVERY_MS = 2000L
-    private const val PANEL_X = 632
     private const val PANEL_W = 280
-    private const val PANEL_TOP = SettingsLayout.PAGE_LIST_TOP
 
     /** The first columns of each line are the label; the rest is the reading. */
     private const val LABEL_CHARS = 10
@@ -63,8 +63,9 @@ internal object Readouts {
             addView(view, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = c.dp(10) })
         }
         ctx.layout.root.addView(panel, FrameLayout.LayoutParams(c.dp(PANEL_W), WRAP_CONTENT, Gravity.TOP or Gravity.START).apply {
-            leftMargin = c.dp(PANEL_X)
-            topMargin = c.dp(PANEL_TOP)
+            // Right-anchored: on a wider canvas the panel stays at the safe edge.
+            leftMargin = c.dp(c.canvasW() - c.safeH() - PANEL_W)
+            topMargin = SettingsLayout.pageListTop(c)
         })
         val tick = object : Runnable {
             override fun run() {

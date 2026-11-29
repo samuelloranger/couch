@@ -25,13 +25,13 @@ import cloud.samlo.couch.ui.dp
 import cloud.samlo.couch.ui.dpf
 
 /**
- * An app's page in the Index's right column: its icon and name over what can be done with it. An app
+ * An app's page: its icon and name over what can be done with it. An app
  * with no channel shows one as the column's content (an Open button, [modal] false); the long-press
  * menu shows another over the whole column (arrange tiles, a Manage list, Uninstall alone below,
  * [modal] true). Both are built from the same [Spec], so the actions look and move the same way.
  *
  * The sheet routes its own D-pad moves (tiles across, rows down, tiles again up). What leaves it:
- * Left and Down from the inline sheet go to [IndexScreen]'s routing; the modal one never lets focus
+ * Left and Down from the inline sheet go to its owner's routing; the modal one never lets focus
  * out, its owner closes it on Left (from the first tile or any row) and Back.
  */
 @SuppressLint("ViewConstructor")

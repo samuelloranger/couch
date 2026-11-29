@@ -18,6 +18,7 @@ import cloud.samlo.couch.godmode.PRESSES
 import cloud.samlo.couch.godmode.Unlock
 import cloud.samlo.couch.sync.Sync
 import cloud.samlo.couch.ui.Tokens
+import cloud.samlo.couch.ui.UiScale
 import cloud.samlo.couch.update.Installer
 import cloud.samlo.couch.update.UpdateCheck
 import cloud.samlo.couch.update.Versions
@@ -52,7 +53,13 @@ class MainPage(private val ctx: SettingsContext) : SettingsPage {
         warnings()
     }
 
-    override fun focusStart() = rail.item(current).requestFocus()
+    override fun focusStart(): Boolean {
+        // After an interface size change the page comes back on the row that was changed.
+        val title = ctx.activity.intent.getStringExtra(SettingsActivity.EXTRA_FOCUS)
+        ctx.activity.intent.removeExtra(SettingsActivity.EXTRA_FOCUS)
+        if (title != null) return o.rows().firstOrNull { it.label.text == title }?.requestFocus() == true
+        return rail.item(current).requestFocus()
+    }
 
     /** Back from another screen: show what changed, including a permission granted meanwhile. */
     override fun onResume() {
@@ -107,6 +114,7 @@ class MainPage(private val ctx: SettingsContext) : SettingsPage {
 
     /** Fills the list on the right with [group]'s options. */
     private fun show(group: Group) {
+        val direction = group.ordinal.compareTo(current.ordinal)
         current = group
         rail.select(group)
         ctx.layout.clear()
@@ -126,7 +134,7 @@ class MainPage(private val ctx: SettingsContext) : SettingsPage {
         all.firstOrNull()?.let {
             it.nextFocusUpId = it.id
             // The detail column starts on the group's first option, so it never sits empty.
-            ctx.layout.describe(it)
+            ctx.layout.describe(it, direction)
         }
         all.lastOrNull()?.let { if (it.nextFocusDownId == View.NO_ID) it.nextFocusDownId = it.id }
     }
@@ -155,6 +163,16 @@ class MainPage(private val ctx: SettingsContext) : SettingsPage {
                 // The focus rings here follow the new colour right away.
                 o.restyle()
                 rail.restyle()
+            },
+        )
+        o.choice(
+            ctx.str(R.string.ui_scale), ctx.str(R.string.ui_scale_help),
+            UiScale.CHOICES.map { Option(ctx.activity.getString(R.string.ui_scale_percent, it), it.toString()) },
+            { UiScale.percent(ctx.activity).toString() },
+            set = {
+                UiScale.set(ctx.activity, it.toInt())
+                // Every screen is built at the size in force when it opens: this one builds again, faded.
+                (ctx.activity as? SettingsActivity)?.rescale(ctx.str(R.string.ui_scale))
             },
         )
         val minutes = listOf(2, 5, 10, 20).map { Option(ctx.activity.getString(R.string.minutes_short, it), it.toString()) }

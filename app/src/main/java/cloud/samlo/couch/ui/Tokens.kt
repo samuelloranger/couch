@@ -43,10 +43,6 @@ object Tokens {
         }
     }
 
-    // TV title-safe area.
-    const val OVERSCAN_H = 48
-    const val OVERSCAN_V = 27
-
     const val CARD_GAP = 16
     const val CARD_RADIUS = 12f
 
@@ -70,6 +66,12 @@ object Tokens {
 
     /** Chips and pills that come and go, and card art arriving after its card. */
     const val APPEAR_MS = 220L
+
+    /** A screen or panel leaving: quicker than it arrived, so a key press never waits on it. */
+    const val EXIT_MS = 140L
+
+    /** How far content slides while it fades in or out between pages, in dp. */
+    const val SLIDE_DP = 14f
 
     /** Expo-out: fast start, long soft landing. */
     val ease = PathInterpolator(0.16f, 1f, 0.3f, 1f)

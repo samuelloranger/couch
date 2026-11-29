@@ -25,6 +25,17 @@ Banners, posters and backdrops are decoded, scaled and corner-rounded off the ma
 exact pixel size they are shown. Drawing them is then a plain copy. Backdrops are 720p RGB_565:
 behind the scrim the softness doesn't show, and they move less than half the bytes of 1080p ARGB.
 
+## A mosaic of banners, laid out from the canvas
+
+The home screen is a grid of the apps' own TV banners with a Resume tile beside the big ones, not a
+list with a detail column: the banners are what apps ship for exactly this, and one glance at
+many of them beats reading names. Positions come from the real canvas (`MosaicLayout`), so the same
+code fills a 960x540 dp canvas and the larger one the interface-size setting gives, with more
+columns when there is room. Banner bitmaps are rendered at each tile class's pixel size (big, other,
+hero), which costs a second render for the big tiles; the memo in `Banners` keeps it to once per app
+version. The cost of the grid is that the others are always A to Z (only the big tiles follow the
+chosen order), and that spatial D-pad moves are our own rule (`MosaicNav`) rather than the framework's.
+
 ## HOME button
 
 Some TVs hardwire HOME to the stock launcher. Couch replaces the stock launcher when its window

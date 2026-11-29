@@ -5,7 +5,7 @@
          crafted data. Debug builds only, so nothing of it reaches a release. -->
     <application>
         <activity
-            android:name="cloud.samlo.couch.index.IndexTestActivity"
+            android:name="cloud.samlo.couch.mosaic.MosaicTestActivity"
             android:exported="false" />
     </application>
 </manifest>

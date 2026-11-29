@@ -35,39 +35,41 @@ Couch follows the TV's language: English, or French on a TV set to French.
 
 ## Home screen
 
-The home screen (Index) has a slim rail down the left edge: Home (this screen), Inputs, and
-Settings at the bottom. Beside it is the list of your apps. The right side shows what the
-selected app offers (the chosen channel: the program's title and synopsis, then the channel as a
-row of cards), how much you used it over the last seven days with a bar per day,
-and when you last opened it. An app without a channel shows its own page there: its icon and name and an Open button. The
-bottom line shows the TV's address, network traffic, memory, storage, uptime and whether ADB is on.
-The top right shows the weather and the clock (24-hour or 12-hour, as set in Customize).
+The home screen is a mosaic. The top row holds the clock (24-hour or 12-hour, as set in Customize),
+the weather with its animated icon, and, on the right, the Home Assistant pills. Under it, the
+**Resume** tile sits beside six big tiles (four on a 1080p TV at the full interface size): your apps as
+their TV banners, full bleed. Resume shows the program to carry on with: the first Watch Next
+program (while **Continue watching** is on), else the first program with playback progress among
+your apps' channels, else the first program of your most used app, else that app's banner. Below
+them the **other apps** follow A to Z, then Inputs and Settings as two plain tiles. A line under
+the main block names the focused tile and its week; focus on another app shows its name under it.
 
-- Up and down move through the apps, OK opens one. Right enters its channel; left (from the first
-  card), down or Back comes back. With multiple channels, Right first reaches the channel name;
-  OK opens the channel picker, then Down enters its cards. Up from the cards returns to the
-  channel name. Left from the apps reaches the rail (Inputs, or Settings if it is nearer); Up and
-  Down move within it, OK opens the Inputs list or Customize, and Right returns to the app you
-  left. Up from the first app reaches the Home Assistant row, or the chips at the top right.
-- Pinned apps always stay first, in their saved order. **Customize → Home screen → App order**
-  chooses how the other apps follow: Usage (screen time over the last seven days), Manual, or
-  Alphabetical. Without usage access, Usage falls back to alphabetical order and the figures
-  are replaced by a hint. Manual and Alphabetical still show usage figures when access is on.
-- Long-press an app (or press the remote's menu key) for Pin to top / Unpin, Move, Add to folder,
-  Hide, Rename, Force stop, Clear cache, App info and Uninstall. Move picks a position
-  within the pinned apps or within the others. Moving an unpinned app switches to Manual;
-  newly installed apps follow the saved manual order alphabetically. Move appears when there
-  is another app in the same group.
+- The D-pad moves to the nearest tile that way and stops at the edges. Down from the big tiles
+  reaches the others and the whole page glides up; Up from the first row of others, or Back from
+  anywhere below the top, brings it back. Up from the top tiles reaches the header's chips and
+  pills, and Down returns.
+- OK opens an app (it zooms out of its tile), a program, a folder (over the page, Back closes it),
+  Inputs (a list beside the tile) or Settings.
+- The big tiles are the first apps in the order set by **Customize → Home screen → App order**:
+  pinned apps first in their saved order, then Usage (screen time over the last seven days),
+  Manual, or Alphabetical. Without usage access, Usage keeps the order the apps are in. The
+  other apps are always A to Z, whatever the order.
+- Long-press an app (or press the remote's menu key) for a panel that slides in from the right
+  with Pin to top / Unpin, Move, Add to folder, Hide, Rename, Force stop, Clear cache, App info and
+  Uninstall; Back closes it. Move lifts a big tile: the D-pad moves it among the big tiles,
+  OK drops it and Back puts it back. Moving an unpinned app switches to Manual. Move appears
+  when another big tile is in the same group (pinned or not).
+- HOME while on the home screen glides back to the top and focuses Resume.
 - The wallpaper shows in ambient mode.
 
 ## Home Assistant
 
-With Home Assistant connected, a row of up to six devices sits at the top of the Index's right column:
+With Home Assistant connected, a row of up to six devices sits at the right of the header, after the update and input chips:
 lights, then plugs, then appliances. Each pill shows an icon, a short name and its state: a light's
-brightness, on or off, an appliance's cycle with its time left, or *Offline*. While the row shows,
-what's playing is hidden.
+brightness, on or off, an appliance's cycle with its time left, or *Offline*. As many pills show as
+fit beside the weather and the chips; a pill's colour eases when its state changes.
 
-- Up from the first app reaches the row. OK switches a light or plug at once; holding OK on a
+- Up from the top tiles reaches the row. OK switches a light or plug at once; holding OK on a
   dimmable light sets its brightness with Left and Right (OK or Back ends). Appliances only
   report.
 - **Customize → Home screen → Home Assistant → Connect from your phone** shows a QR code. The phone
@@ -76,7 +78,7 @@ what's playing is hidden.
   profile, Security). The token stays in Couch's private storage, never in `config.json`.
 - The same page picks the devices (lights, plugs, and washer, dryer or dishwasher state sensors)
   and their short names. *Disconnect* forgets the address and the token.
-- Changes stream over Home Assistant's WebSocket API while the Index or the Input panel shows, so a
+- Changes stream over Home Assistant's WebSocket API while the home screen or the Input panel shows, so a
   switch flipped elsewhere shows at once. Couch sends each command and keeps the new state until
   Home Assistant confirms it.
 
@@ -95,21 +97,18 @@ comes back (a TV waking up reports its inputs changing too).
 
 Preview channels are shown by default, even when hidden by the stock launcher. Use
 **Customize → Home screen → App channels** to hide individual channels; Couch keeps those choices.
-When an app has several enabled channels with programs, its channel name above the program title
-is a button. Press Right from the app, then OK to choose a channel. Couch remembers the choice
-for that app, including after a restart. If the chosen channel is hidden, removed or empty, the
-first available channel shows instead; the saved choice returns when it becomes available again.
+Their programs feed the Resume tile: one with playback progress is picked before one without.
 
 ## Fire TV recommendations
 
 On Fire TV most apps (Netflix, Amazon Kids…) post recommendations instead of publishing
 preview channels. Couch shows each app's recommendations as one channel, "Suggestions", on the
-home screen and in the App channels list. It reads them through notification access (see
+App channels list and can feed Resume. It reads them through notification access (see
 [setup](setup.md#3-permissions)); an app that also publishes preview channels keeps only those.
 
 ## Long-press menus
 
-- **App**: a sheet over the right column. Tiles: Pin to top / Unpin, Move, Add to folder (or Remove
+- **App**: a panel sliding in from the right. Tiles: Pin to top / Unpin, Move, Add to folder (or Remove
   from folder), Hide. Manage: Rename, Force stop and Clear cache (with ADB on), App info. Uninstall
   stands alone at the bottom; Android asks to confirm. Back or Left closes it.
 - **Show or video**: Open the app, App info.
@@ -181,7 +180,7 @@ setting changes, so edit it while the home screen is in the background.
 | `folders` | object[] | `[]` | Groups of apps shown as one row: `{"id", "name", "apps"}`. An app is in at most one folder; a hidden or uninstalled member leaves it. |
 | `inputIcons` | object | `{}` | Input key → icon id (`ps5`, `xbox`, `switch2`, `server`…). |
 | `channels` | object | `{}` | Channel id → shown or not. Channels without a saved choice are shown. |
-| `preferredChannels` | object | `{}` | App package → chosen channel id (string). Falls back to the first available channel. |
+| `preferredChannels` | object | `{}` | App package → channel id (string). Kept for old configs; the home screen no longer has a channel picker. |
 | `accent` | string | `#34D399` | Accent colour (hex). |
 | `wallpaper` | string | `daily` | `daily`, `reddit`, `gradient`, `custom`. |
 | `subreddit` | string | `WidescreenWallpaper` | Subreddit for the `reddit` source. |
@@ -202,7 +201,7 @@ setting changes, so edit it while the home screen is in the background.
 | `homeAssistantUrl` | string | `""` | Home Assistant's address, such as `http://homeassistant.local:8123`; empty hides the row. |
 | `homeDevices` | string[] | `[]` | The row's devices, by entity id, at most six: `light.*`, `switch.*`, or an appliance's state sensor. |
 | `homeNames` | object | `{}` | Entity id → the short name its pill shows. Missing ones use Home Assistant's name. |
-| `syncAllTvs` | boolean | `true` | With sync on, Index adds the paired TVs' screen time to this one's; `false` shows this TV alone. |
+| `syncAllTvs` | boolean | `true` | With sync on, the home screen adds the paired TVs' screen time to this one's; `false` shows this TV alone. |
 
 Back up or restore the whole setup by copying the directory:
 

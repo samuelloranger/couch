@@ -33,31 +33,30 @@ features:
 
 <div class="shots">
   <figure>
-    <img src="./screenshots/home.jpg" alt="The Index home screen: a list of apps beside what the selected one offers" loading="lazy">
-    <figcaption>Home: your apps by screen time, and what the selected one offers.</figcaption>
+    <img src="./screenshots/home.jpg" alt="The Mosaic home screen: a Resume tile beside big app tiles, the other apps below" loading="lazy">
+    <figcaption>Home: Resume, your most used apps as big tiles, the rest A to Z.</figcaption>
   </figure>
   <figure>
-    <img src="./screenshots/channel.jpg" alt="Moving along an app's channel, with the program's title and synopsis above the cards" loading="lazy">
-    <figcaption>Preview channels from the apps you use.</figcaption>
+    <img src="./screenshots/others.jpg" alt="Focus in the other apps, sorted A to Z, with the name under the focused tile" loading="lazy">
+    <figcaption>The other apps, A to Z; the page glides only when it has to.</figcaption>
   </figure>
   <figure>
-    <img src="./screenshots/settings.jpg" alt="The Customize settings screen" loading="lazy">
-    <figcaption>Customize: every option, from the remote.</figcaption>
+    <img src="./screenshots/settings.jpg" alt="The Customize settings screen, on the interface size setting" loading="lazy">
+    <figcaption>Customize: every option from the remote, the interface size included.</figcaption>
   </figure>
   <figure>
     <img src="./screenshots/menu.jpg" alt="The long-press menu on an app" loading="lazy">
-    <figcaption>Long-press an app to rename or hide it.</figcaption>
+    <figcaption>Long-press an app: pin, move, rename, hide.</figcaption>
   </figure>
 </div>
 
 ## Features
 
-- Your apps ordered by screen time, beside what the selected one offers: its preview channel,
-  the program's title and synopsis, and your week with it.
-- Folders: group apps into one row with a 2×2 icon, and open it to their tiles beside it.
+- A Resume tile and big banner tiles for the apps you use most, then the other apps A to Z.
+- Folders: group apps into one tile with a 2×2 icon, and open it to its apps.
 - An Inputs list with brand logos (PlayStation, Xbox, Nintendo Switch, Apple TV…).
 - Wallpaper: Bing photo of the day, the best images of a subreddit, a gradient, or your own.
-- Weather (Open-Meteo, located automatically or by city), now playing.
+- Weather (Open-Meteo, located automatically or by city), animated.
 - Ambient mode after a few idle minutes: full-screen wallpaper, large clock, weather.
 - Long-press an app to rename or hide it.
 - Updates itself: an Update button appears when a new release is out.

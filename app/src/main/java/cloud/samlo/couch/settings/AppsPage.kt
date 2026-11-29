@@ -28,7 +28,7 @@ class AppsPage(private val ctx: SettingsContext) : SettingsPage {
         val c = ctx.activity
         ctx.layout.title.text = ctx.str(R.string.settings_visibility)
         ctx.layout.hint.text = ctx.str(R.string.apps_hint)
-        ctx.layout.columnWidth(COLUMNS_W)
+        ctx.layout.fullColumn()
         // The rows say nothing more than their names: the list takes the room the slot would.
         ctx.layout.useDescription(false)
         val pm = c.packageManager
@@ -96,7 +96,6 @@ class AppsPage(private val ctx: SettingsContext) : SettingsPage {
     }
 
     private companion object {
-        const val COLUMNS_W = 864
         const val GAP = 16
         const val ICON = 30
         const val DIM = 0.4f

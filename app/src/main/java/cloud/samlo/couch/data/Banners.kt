@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.BitmapShader
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
@@ -63,4 +64,49 @@ object Banners {
         flat.recycle()
         return rounded
     }
+
+    /**
+     * An app with no banner: its [icon] centred at [ICON_SHARE] percent of the tile's height, on the
+     * colour its edge pixels have (the surface colour when the icon is see-through there).
+     */
+    fun iconTile(icon: Drawable, w: Int, h: Int, radius: Float): Bitmap {
+        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()), radius, radius, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = edgeColor(icon) })
+        val size = h * ICON_SHARE / 100
+        icon.setBounds((w - size) / 2, (h - size) / 2, (w + size) / 2, (h + size) / 2)
+        icon.draw(canvas)
+        return bitmap
+    }
+
+    /** The average colour around the icon's edge, or the surface colour when it is mostly transparent there. */
+    private fun edgeColor(icon: Drawable): Int {
+        val side = EDGE_SAMPLE
+        val probe = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
+        icon.setBounds(0, 0, side, side)
+        icon.draw(Canvas(probe))
+        var a = 0L
+        var r = 0L
+        var g = 0L
+        var b = 0L
+        var n = 0
+        for (i in 0 until side) for (edge in intArrayOf(0, side - 1)) {
+            for (pixel in intArrayOf(probe.getPixel(i, edge), probe.getPixel(edge, i))) {
+                val alpha = pixel ushr 24
+                a += alpha
+                r += ((pixel shr 16) and 0xFF) * alpha
+                g += ((pixel shr 8) and 0xFF) * alpha
+                b += (pixel and 0xFF) * alpha
+                n++
+            }
+        }
+        probe.recycle()
+        if (a == 0L || a / n < OPAQUE_EDGE) return Tokens.surface
+        return Color.rgb((r / a).toInt(), (g / a).toInt(), (b / a).toInt())
+    }
+
+    private const val ICON_SHARE = 62
+    private const val EDGE_SAMPLE = 24
+    /** Mean edge alpha (of 255) below which the icon floats on the surface colour instead. */
+    private const val OPAQUE_EDGE = 150
 }

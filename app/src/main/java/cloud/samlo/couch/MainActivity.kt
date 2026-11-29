@@ -2,6 +2,7 @@ package cloud.samlo.couch
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
@@ -9,6 +10,7 @@ import cloud.samlo.couch.debloat.Keepalive
 import cloud.samlo.couch.godmode.IdleClose
 import cloud.samlo.couch.home.HomeScreen
 import cloud.samlo.couch.sync.Sync
+import cloud.samlo.couch.ui.UiScale
 
 /**
  * The launcher entry point. Named in the TV's settings, so it keeps its name and package; the
@@ -16,6 +18,14 @@ import cloud.samlo.couch.sync.Sync
  */
 class MainActivity : Activity() {
     private lateinit var home: HomeScreen
+
+    /** The interface size this instance's views were built at; a changed setting recreates once. */
+    private var scale = UiScale.DEFAULT
+
+    override fun attachBaseContext(base: Context) {
+        scale = UiScale.percent(base)
+        super.attachBaseContext(UiScale.wrap(base))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -25,6 +35,11 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        // Changed in Settings: the home screen was drawn at the old size, so build it again.
+        if (UiScale.percent(this) != scale) {
+            recreate()
+            return
+        }
         home.onResume()
         Keepalive.maybe(this)
         IdleClose.arm(this)

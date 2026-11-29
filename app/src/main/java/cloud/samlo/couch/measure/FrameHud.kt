@@ -1,6 +1,8 @@
 package cloud.samlo.couch.measure
 
 import android.app.Activity
+import cloud.samlo.couch.ui.safeVPx
+import cloud.samlo.couch.ui.safeHPx
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
@@ -130,8 +132,8 @@ class FrameHud(private val activity: Activity) {
             }
         }
         (c.window.decorView as ViewGroup).addView(view, FrameLayout.LayoutParams(c.dp(236), FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply {
-            topMargin = c.dp(Tokens.OVERSCAN_V + 64)
-            marginEnd = c.dp(Tokens.OVERSCAN_H)
+            topMargin = c.dp(64) + c.safeVPx()
+            marginEnd = c.safeHPx()
         })
         panel = view
         meter.start(::onFrame)

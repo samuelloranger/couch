@@ -45,12 +45,7 @@ class HomeScreen(private val activity: Activity) {
         activity, images, { openSettings() }, { installUpdate() },
         onAppMenu = { tile, anchor -> menus.show(tile, anchor) },
         onFolderMenu = { entry, anchor -> entry.folderId?.let { menus.showFolder(it, entry.app.label, anchor) } },
-        onProgramMenu = { menus.show(it) },
-        onChannelSelected = { pkg, id ->
-            config.preferredChannels = config.preferredChannels + (pkg to id.toString())
-            config.save(files.dir)
-            load()
-        },
+        onProgramMenu = { tile, anchor -> menus.show(tile, anchor) },
         onMoved = { visible, key, index ->
             AppOrder.move(config, visible, key, index)
             config.save(files.dir)
@@ -72,11 +67,11 @@ class HomeScreen(private val activity: Activity) {
     }
         .also { it.minutes = config.ambientMinutes }
     private val menus: CardMenus = CardMenus(
-        activity, { config }, files, { views.index.appTiles() },
-        onMove = { views.index.startMove(it.key) },
-        showSheet = { spec, anchor -> views.index.showMenu(spec, anchor) },
-        closeSheet = { views.index.dismissSheet() },
-        week = { views.index.weekLabel(it) },
+        activity, { config }, files, { views.mosaic.appTiles() },
+        onMove = { views.mosaic.startMove(it.key) },
+        showSheet = { spec, anchor -> views.mosaic.showMenu(spec, anchor) },
+        closeSheet = { views.mosaic.dismissSheet() },
+        week = { views.mosaic.weekLabel(it) },
     ) { load() }
     private val loader = HomeLoader(
         activity, files, Wallpapers(fetcher, prefs), Weather(fetcher, prefs), UpdateCheck(activity, fetcher), ::onLoaded, ::onExtras,
@@ -99,6 +94,7 @@ class HomeScreen(private val activity: Activity) {
         resumed = true
         swallowUp = false
         resumedAt = SystemClock.elapsedRealtime()
+        views.mosaic.onResume()
         MediaListener.onRecommendationsChanged = {
             // Apps often post a batch at once: one reload for all of them.
             main.removeCallbacks(reloadForRecommendations)
@@ -126,7 +122,7 @@ class HomeScreen(private val activity: Activity) {
         menus.dismiss()
         stopLive()
         ambientMode.cancel()
-        views.index.topBar.inputOffer.hide()
+        views.mosaic.header.inputOffer.hide()
     }
 
     fun onDestroy() {
@@ -140,13 +136,13 @@ class HomeScreen(private val activity: Activity) {
         if (!HomePress.whileHome(resumed, pausedAt, SystemClock.elapsedRealtime())) return
         measuring.cancel()
         menus.dismiss()
-        views.index.reset()
+        views.mosaic.reset()
     }
 
     fun load() = loader.load()
 
     /**
-     * True when the key was consumed (waking from ambient, a benchmark or its card, the Index panels).
+     * True when the key was consumed (waking from ambient, a benchmark or its card, the Mosaic's panels).
      * The HUD sees every press first, before anything can swallow it.
      */
     fun consumesKey(event: KeyEvent): Boolean {
@@ -156,7 +152,7 @@ class HomeScreen(private val activity: Activity) {
             return true
         }
         if (konamiConsumes(event)) return true
-        return measuring.abortOn(event) || ambientMode.consumesKey(event) || views.index.consumesKey(event)
+        return measuring.abortOn(event) || ambientMode.consumesKey(event) || views.mosaic.consumesKey(event)
     }
 
     private fun konamiConsumes(event: KeyEvent): Boolean {
@@ -201,20 +197,20 @@ class HomeScreen(private val activity: Activity) {
         config = data.config
         if (accentChanged) Tokens.applyAccent(config.accent)
         views.ambient.setTimeFormat(if (config.clock24h) "HH:mm" else "h:mm")
-        views.index.topBar.setClock24h(config.clock24h)
+        views.mosaic.header.setClock24h(config.clock24h)
         // Not while the result card is up: the panel would sit under it.
         if (card == null) measuring.enable(hudUnit())
         // Godmode locked costs one boolean here; unlocked, a couple of cached settings reads.
         val god = config.godmode && (Measuring.BUILT && config.hud != Config.HUD_OFF || TvSettings.changed(activity) > 0 || RealHome.active(activity))
-        views.index.topBar.god.show(god)
+        views.mosaic.header.god.show(god)
         ambientMode.minutes = config.ambientMinutes
         views.ambient.reloadPictures = if (config.wallpaper == "custom") loader::customPictures else null
         update = data.update
         // A reload mid-download keeps the "Downloading" label.
         if (!Installer.running) {
-            views.index.topBar.update.show(update?.version)
+            views.mosaic.header.update.show(update?.version)
         }
-        views.index.bind(data.index, config)
+        views.mosaic.bind(data.index, config)
         ambientMode.schedule()
     }
 
@@ -224,21 +220,17 @@ class HomeScreen(private val activity: Activity) {
     }
 
     private fun startLive() {
-        views.index.live(true)
-        views.index.nowPlaying.start()
-        views.index.systemLine.start()
-        views.index.topBar.animateWeather(true)
+        views.mosaic.live(true)
+        views.mosaic.header.animateWeather(true)
     }
 
     private fun stopLive() {
-        views.index.live(false)
-        views.index.nowPlaying.stop()
-        views.index.systemLine.stop()
-        views.index.topBar.animateWeather(false)
+        views.mosaic.live(false)
+        views.mosaic.header.animateWeather(false)
     }
 
     private fun showWeather(now: WeatherNow?) {
-        views.index.topBar.showWeather(now)
+        views.mosaic.header.showWeather(now)
         ambientMode.weatherLine = now?.let {
             val label = if (it.condition.label != 0) activity.getString(it.condition.label) else ""
             activity.getString(R.string.weather_line, it.temperature, label, it.place)
@@ -248,10 +240,10 @@ class HomeScreen(private val activity: Activity) {
     private fun installUpdate() {
         val release = update ?: return
         if (Installer.running) return
-        views.index.topBar.update.downloading()
+        views.mosaic.header.update.downloading()
         installer.install(release) { message ->
             if (message != null) Toast.makeText(activity, message, Toast.LENGTH_LONG).show()
-            views.index.topBar.update.show(release.version)
+            views.mosaic.header.update.show(release.version)
         }
     }
 
@@ -260,7 +252,7 @@ class HomeScreen(private val activity: Activity) {
         // A TV waking up reports its inputs changing as it comes back; those are no news.
         if (!resumed || SystemClock.elapsedRealtime() - resumedAt < WAKE_SETTLE_MS) return
         val tile = InputSource.tiles(activity, config, null).firstOrNull { it.inputId == inputId } ?: return
-        views.index.topBar.inputOffer.offer(tile)
+        views.mosaic.header.inputOffer.offer(tile)
     }
 
     private fun openSettings() {
