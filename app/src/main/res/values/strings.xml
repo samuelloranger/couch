@@ -463,7 +463,7 @@
     <string name="bench_delta">%1$s%2$d ms</string>
     <string name="bench_meta">slow frames: %1$d/%2$d · %3$s · Android %4$s · Couch %5$s</string>
     <string name="bench_close">Press any key to close.</string>
-    <string name="bench_index">INDEX</string>
+    <string name="bench_home">MOSAIC</string>
     <!-- Godmode's live readings; the spaces align the monospace columns. -->
     <string name="readout_ram">"RAM       %1$d%% used"</string>
     <string name="readout_storage">"STORAGE   %1$s free"</string>

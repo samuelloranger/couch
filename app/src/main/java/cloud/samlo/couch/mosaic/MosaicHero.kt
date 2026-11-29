@@ -103,6 +103,8 @@ class MosaicHero(private val context: Context, layout: MosaicLayout, private val
      */
     fun set(hero: Hero?, animate: Boolean) {
         val changed = hero?.tile?.key != shownKey || hero?.program != current?.program
+        // Nothing differs: leave the views alone, so a reload costs no layout here.
+        if (!changed && hero != null && hero.signature == current?.signature) return
         current = hero
         if (hero == null) {
             shownKey = null

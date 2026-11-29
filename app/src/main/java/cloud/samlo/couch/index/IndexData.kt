@@ -3,6 +3,7 @@ package cloud.samlo.couch.index
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.pm.ResolveInfo
 import android.graphics.Bitmap
 import cloud.samlo.couch.data.AppLabels
 import cloud.samlo.couch.data.AppSource
@@ -101,6 +102,7 @@ object IndexBuilder {
     fun apps(context: Context, config: Config, iconsDir: File?, otherTvs: Boolean = true, layout: MosaicLayout = context.mosaicLayout()): IndexData {
         val others = Size(context.dp(layout.otherW), context.dp(layout.otherH), context.dpf(MosaicLayout.OTHER_RADIUS))
         val big = Size(context.dp(layout.bigW), context.dp(layout.bigH), context.dpf(MosaicLayout.BIG_RADIUS))
+        val infos = AppSource.launchable(context.packageManager)
         val apps = AppSource.tiles(context, config, iconsDir, others.w, others.h, others.radius)
         val usage = Usage.lastWeek(context)?.let { if (otherTvs && config.syncEnabled && config.syncAllTvs) Sync.withOtherTvs(context, it) else it }
         val byKey = apps.associateBy { it.key }
@@ -112,10 +114,10 @@ object IndexBuilder {
         val slots = Folders.arrange(apps.map { it.key }, config, usage?.mapValues { it.value.weekMs }, byKey.keys)
         fun entry(slot: Folders.Slot, size: Size): IndexEntry = when (slot) {
             is Folders.Slot.App -> {
-                val tile = if (size === big) AppSource.tileFor(context, config, iconsDir, slot.key, size.w, size.h, size.radius) else null
+                val tile = if (size === big) AppSource.tileFor(context, config, iconsDir, slot.key, size.w, size.h, size.radius, infos) else null
                 IndexEntry(app = tile ?: byKey.getValue(slot.key), icon = icon(context, slot.key), channels = emptyList(), preferredChannel = null, usage = usage?.get(slot.key))
             }
-            is Folders.Slot.Group -> folderEntry(context, config, iconsDir, slot, size, folderUsage)
+            is Folders.Slot.Group -> folderEntry(context, config, iconsDir, infos, slot, size, folderUsage)
         }
         val shown = slots.take(layout.bigCount).map { entry(it, big) }
         val collator = Collator.getInstance(Locale.getDefault())
@@ -169,13 +171,14 @@ object IndexBuilder {
         context: Context,
         config: Config,
         iconsDir: File?,
+        infos: List<ResolveInfo>,
         group: Folders.Slot.Group,
         size: Size,
         usage: Map<String, AppUsage>,
     ): IndexEntry {
         // The folder's own grid draws its apps' banners at its own card size.
         val members = group.members.mapNotNull {
-            AppSource.tileFor(context, config, iconsDir, it, context.dp(Tokens.APP_W), context.dp(Tokens.APP_H), context.dpf(Tokens.CARD_RADIUS))
+            AppSource.tileFor(context, config, iconsDir, it, context.dp(Tokens.APP_W), context.dp(Tokens.APP_H), context.dpf(Tokens.CARD_RADIUS), infos)
         }.map { tile ->
             IndexEntry(app = tile, icon = icon(context, tile.key), channels = emptyList(), preferredChannel = null, usage = null)
         }

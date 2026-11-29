@@ -82,7 +82,8 @@ class MosaicScreen(
     private var launched = false
     /** Set while [bind] places focus itself, which must not cut the entrance short. */
     private var binding = false
-    private var glideTarget = Float.NaN
+    private var glideTarget = 0f
+    private var headerHidden = false
     private var captionShown: CharSequence = ""
     private var captionPending: CharSequence = ""
     private val swapCaption = Runnable {
@@ -199,6 +200,15 @@ class MosaicScreen(
         val ms = data?.entries?.firstOrNull { it.key == key }?.usage?.weekMs ?: return null
         return Formats.short(activity, ms).takeIf { ms > 0 }
     }
+
+    /** Where the page's glide is heading, in pixels (0 at the top, negative when it has gone up); for tests. */
+    val scrollTargetPx: Float get() = glideTarget
+
+    val menuOpen: Boolean get() = panel.isOpen
+
+    val folderOpen: Boolean get() = folders.isOpen
+
+    val moving: String? get() = move.key
 
     fun startMove(key: String) {
         move.start(key)
@@ -321,7 +331,12 @@ class MosaicScreen(
         glideTarget = target
         val ms = if (ValueAnimator.areAnimatorsEnabled()) Tokens.GLIDE_MS else 0L
         content.animate().translationY(target).setDuration(ms).setInterpolator(Tokens.ease).start()
-        header.animate().alpha(if (scrollDp > 0) 0f else 1f).setDuration(ms).setInterpolator(Tokens.ease).start()
+        val hide = scrollDp > 0
+        // Only on a change, so the entrance's own fade-in isn't fought over.
+        if (hide != headerHidden) {
+            headerHidden = hide
+            header.animate().alpha(if (hide) 0f else 1f).setDuration(ms).setInterpolator(Tokens.ease).start()
+        }
     }
 
     /** The focused other tile's name sits under it: moved by translation, so no layout. */

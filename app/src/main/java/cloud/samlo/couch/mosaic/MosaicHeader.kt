@@ -36,7 +36,7 @@ class MosaicHeader(context: Context, private val layout: MosaicLayout, onUpdate:
     val inputOffer = InputChip(context)
     val update = UpdateChip(context).apply { setOnClickListener { onUpdate() } }
     val god = GodBadge(context, Type.CAPTION)
-    val homeRow = HomeRow(context, HomeAssistant(Prefs.of(context)), big = true)
+    val homeRow = HomeRow(context, HomeAssistant(Prefs.of(context)))
 
     private val clock = TextClock(context).apply {
         typeface = Fonts.hanken(context, 800)

@@ -27,7 +27,7 @@ import cloud.samlo.couch.ui.dpf
  * single redraw.
  */
 @SuppressLint("ViewConstructor")
-class HomePill(context: Context, val entityId: String, private val actions: Actions, private val big: Boolean = false) : View(context) {
+class HomePill(context: Context, val entityId: String, private val actions: Actions) : View(context) {
     interface Actions {
         fun press(pill: HomePill)
         fun hold(pill: HomePill)
@@ -82,19 +82,19 @@ class HomePill(context: Context, val entityId: String, private val actions: Acti
         strokeCap = Paint.Cap.ROUND
     }
     private val text = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = Fonts.hanken(context, if (big) 700 else 500)
-        textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, if (big) Type.LABEL else Type.CAPTION, resources.displayMetrics)
+        typeface = Fonts.hanken(context, 700)
+        textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, Type.LABEL, resources.displayMetrics)
     }
     private val small = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = Fonts.hanken(context, 500)
         textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, Type.CAPTION, resources.displayMetrics)
     }
     private val rect = RectF()
-    // The big form is the Mosaic header's: a 40dp icon area, a 12dp corner and a bolder name.
+    // A 40dp icon area (the disc and its padding), a 12dp corner and a bolder name.
     private val padStart = context.dpf(4f)
-    private val disc = context.dpf(if (big) 32f else 20f)
-    private val gap = context.dpf(if (big) 6f else 5f)
-    private val padEnd = context.dpf(if (big) 14f else 9f)
+    private val disc = context.dpf(32f)
+    private val gap = context.dpf(6f)
+    private val padEnd = context.dpf(14f)
     private val corner = context.dpf(CORNER)
     /** Widest the name may draw, in pixels; a longer one ends in an ellipsis. */
     var labelLimit = Int.MAX_VALUE
@@ -125,17 +125,11 @@ class HomePill(context: Context, val entityId: String, private val actions: Acti
         invalidate()
     }
 
-    /** Width with the whole name and status, whatever [labelLimit] is. */
-    fun naturalWidth(): Int = Math.ceil((padStart + disc + gap + padEnd).toDouble()).toInt() + labelWidth()
-
     /** The width with names and status cut to [limit] pixels: what the pill is when [labelLimit] is that. */
     fun naturalWidthWith(limit: Int): Int {
         val lines = maxOf(minOf(text.measureText(label), limit.toFloat()), minOf(small.measureText(status), limit.toFloat()))
         return Math.ceil((padStart + disc + gap + padEnd + lines).toDouble()).toInt()
     }
-
-    /** The wider of the two lines. */
-    fun labelWidth(): Int = Math.ceil(maxOf(text.measureText(label), small.measureText(status)).toDouble()).toInt()
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val limit = labelLimit.toFloat()
@@ -159,13 +153,13 @@ class HomePill(context: Context, val entityId: String, private val actions: Acti
         }
         rect.set(0f, 0f, width.toFloat(), h)
         fill.color = shownBackground(state)
-        canvas.drawRoundRect(rect, if (big) corner else h / 2, if (big) corner else h / 2, fill)
+        canvas.drawRoundRect(rect, corner, corner, fill)
         if (isFocused) {
             val w = context.dpf(2f)
             stroke.strokeWidth = w
             stroke.color = Tokens.ring
             rect.inset(w / 2, w / 2)
-            canvas.drawRoundRect(rect, if (big) corner else rect.height() / 2, if (big) corner else rect.height() / 2, stroke)
+            canvas.drawRoundRect(rect, corner, corner, stroke)
         }
 
         val cx = padStart + disc / 2
@@ -173,7 +167,7 @@ class HomePill(context: Context, val entityId: String, private val actions: Acti
         fill.color = disc(state)
         canvas.drawCircle(cx, cy, disc / 2, fill)
         val glyph = if (on) lit else off
-        val half = context.dpf(if (big) 9f else 6.5f)
+        val half = context.dpf(9f)
         glyph.setBounds((cx - half).toInt(), (cy - half).toInt(), (cx + half).toInt(), (cy + half).toInt())
         glyph.setTint(icon(state))
         glyph.draw(canvas)

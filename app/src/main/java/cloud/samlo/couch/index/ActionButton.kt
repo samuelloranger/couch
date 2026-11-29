@@ -14,7 +14,7 @@ import cloud.samlo.couch.ui.dp
 import cloud.samlo.couch.ui.dpf
 
 /**
- * A text button in the Index's right column: the one thing worth doing on a sheet ([filled], the accent
+ * A text button on a sheet: the one thing worth doing on a sheet ([filled], the accent
  * at its strongest) or a quiet outline for a request such as usage access. Focus is the card
  * language: a white ring, the accent glow and [Focus.scale], all render properties.
  */

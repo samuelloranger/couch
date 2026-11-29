@@ -35,9 +35,19 @@ object AppSource {
     }
 
     /** One app's tile at another size (a big tile, the hero); null when the app is gone or hidden. */
-    fun tileFor(context: Context, config: Config, iconsDir: File?, pkg: String, w: Int, h: Int, radius: Float): Tile? {
+    fun tileFor(
+        context: Context,
+        config: Config,
+        iconsDir: File?,
+        pkg: String,
+        w: Int,
+        h: Int,
+        radius: Float,
+        /** The launchable apps, when the caller has just listed them: the query is not free on a weak TV. */
+        infos: List<ResolveInfo> = launchable(context.packageManager),
+    ): Tile? {
         val pm = context.packageManager
-        val info = launchable(pm).firstOrNull { it.activityInfo.packageName == pkg } ?: return null
+        val info = infos.firstOrNull { it.activityInfo.packageName == pkg } ?: return null
         return tile(context, info, config.names[pkg] ?: info.loadLabel(pm).toString(), iconsDir, w, h, radius)
     }
 
