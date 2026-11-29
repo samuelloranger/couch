@@ -8,7 +8,6 @@
 
     <!-- Home -->
     <string name="section_inputs">Entrées</string>
-    <string name="index_home">Accueil</string>
     <string name="section_apps">Applications</string>
     <string name="input_offer">Passer à %1$s</string>
     <string name="input_disconnected">Débranché</string>
@@ -18,75 +17,15 @@
     <string name="screen_unavailable">Cette télé n’a pas d’écran pour ça</string>
     <string name="launch_failed">Impossible d’ouvrir %1$s</string>
     <string name="settings">Paramètres</string>
-    <string name="now_playing_paused">En pause</string>
-    <string name="now_playing_previous">Précédent</string>
-    <string name="now_playing_play_pause">Lecture ou pause</string>
-    <string name="now_playing_next">Suivant</string>
-    <string name="now_playing_time">%1$s / %2$s</string>
     <string name="channel_recommended">Suggestions</string>
 
-    <!-- Index layout -->
+    <!-- Home screen -->
     <string name="index_minutes">%1$d min</string>
     <string name="index_hours">%1$d h</string>
-    <string name="index_hours_minutes">%1$d h %2$02d</string>
-    <string name="index_days_hours">%1$d j %2$d h</string>
-    <string name="index_under_minute">&lt; 1 min</string>
-    <string name="index_none">—</string>
-    <string name="index_week_line">%1$s · ouverte %2$s</string>
-    <string name="index_week">7 derniers jours</string>
-    <string name="index_today">aujourd’hui</string>
-    <string name="index_yesterday">hier</string>
-    <string name="index_day_at">%1$s à %2$s</string>
-    <string name="index_not_opened">Pas ouverte cette semaine</string>
-    <string name="index_key_ok">OK</string>
-    <string name="index_open_in">Ouvrir dans %1$s</string>
-    <string name="index_position">%1$d / %2$d</string>
-    <string name="index_allow_usage">Autoriser l’accès</string>
-    <string name="index_allow_usage_why">pour voir le temps d’écran par appli</string>
-    <string name="index_menu_hint">Maintiens OK pour les options</string>
     <string name="sheet_manage">Gérer</string>
     <string name="sheet_uninstall_note">Android demande confirmation</string>
     <string name="sheet_week">%1$s cette semaine</string>
     <string name="sheet_in_folder">dans %1$s</string>
-    <string name="index_no_channel">Pas de chaîne sur cette télé</string>
-    <string name="index_range">%1$d° / %2$d°</string>
-    <string name="index_ethernet">Ethernet</string>
-    <string name="index_wifi">Wi-Fi</string>
-    <string name="index_offline">Hors ligne</string>
-    <string name="index_rate">"↓ %1$s  ↑ %2$s"</string>
-    <string name="index_rate_unit">Ko/s</string>
-    <string name="index_rate_unit_mb">Mo/s</string>
-    <string name="index_percent">%1$d %%</string>
-    <string name="index_memory">mémoire utilisée</string>
-    <string name="index_storage">stockage, %1$s libres</string>
-    <string name="index_uptime">depuis le démarrage</string>
-    <string name="index_adb">ADB</string>
-    <string name="index_adb_on">activé</string>
-
-    <!-- Search, in the app list's place -->
-    <string name="search">Rechercher</string>
-    <string name="search_hint">Tape, ou via ton cell</string>
-    <string name="search_voice">Recherche vocale</string>
-    <string name="search_voice_unavailable">Cette télé n’a pas de recherche vocale</string>
-    <string name="search_tv_for">Rechercher « %1$s » sur la télé</string>
-    <string name="search_nothing">Aucune application « %1$s ». Appuie sur ↓ puis OK pour chercher sur la télé</string>
-    <string name="search_letter_other">Autres</string>
-    <plurals name="search_letter_header">
-        <item quantity="one">Application commençant par %1$s · %2$d</item>
-        <item quantity="many">Applications commençant par %1$s · %2$d</item>
-        <item quantity="other">Applications commençant par %1$s · %2$d</item>
-    </plurals>
-    <plurals name="search_other_header">
-        <item quantity="one">Autre application · %1$d</item>
-        <item quantity="many">Autres applications · %1$d</item>
-        <item quantity="other">Autres applications · %1$d</item>
-    </plurals>
-    <plurals name="search_letter_state">
-        <item quantity="one">%1$s, %2$d appli</item>
-        <item quantity="many">%1$s, %2$d applis</item>
-        <item quantity="other">%1$s, %2$d applis</item>
-    </plurals>
-    <string name="search_letters">Lettres, de A à Z</string>
 
     <!-- Card menus and reordering -->
     <string name="menu_hide">Masquer</string>
@@ -101,17 +40,6 @@
     <string name="menu_remove_folder">Retirer le dossier</string>
     <string name="folder_default_name">Dossier</string>
     <string name="folder_name_hint">Nom du dossier</string>
-    <string name="folder_spotlight_help">Appuie sur Droite pour choisir une appli. Maintiens OK sur le dossier pour le renommer ou le retirer.</string>
-    <plurals name="folder_apps">
-        <item quantity="one">%1$d appli</item>
-        <item quantity="many">%1$d applis</item>
-        <item quantity="other">%1$d applis</item>
-    </plurals>
-    <plurals name="folder_spotlight">
-        <item quantity="one">Dossier · %1$d appli</item>
-        <item quantity="many">Dossier · %1$d applis</item>
-        <item quantity="other">Dossier · %1$d applis</item>
-    </plurals>
 
     <!-- Icon picker -->
     <string name="picker_title">Icône pour %1$s</string>
@@ -223,7 +151,7 @@
     <string name="setup_notifications">Accès aux notifications</string>
     <string name="setup_notifications_help">Affiche ce qui joue dans la barre du haut et, sur Fire TV, les recommandations des applis. Si la télé n’a pas d’écran pour ça : adb shell cmd notification allow_listener cloud.samlo.couch/cloud.samlo.couch.MediaListener</string>
     <string name="setup_usage">Accès à l’utilisation</string>
-    <string name="setup_usage_help">Le temps d’écran de la disposition Index et la rangée Récentes. Si la télé n’a pas d’écran pour ça : adb shell appops set cloud.samlo.couch GET_USAGE_STATS allow</string>
+    <string name="setup_usage_help">Le temps d’écran de l’accueil. Si la télé n’a pas d’écran pour ça : adb shell appops set cloud.samlo.couch GET_USAGE_STATS allow</string>
     <string name="setup_channels">Programmes télé</string>
     <string name="setup_channels_help">Les chaînes d’aperçu que publient les applis (YouTube, Jellyfin et autres). Si la télé n’a pas d’écran pour ça : adb shell pm grant cloud.samlo.couch android.permission.READ_TV_LISTINGS</string>
     <string name="long_sleep">Après une longue veille</string>
@@ -535,7 +463,7 @@ Elle permet à Couch de changer les réglages de toute la télé sur cette page.
     <string name="tvs_share">Partager avec les autres téléviseurs</string>
     <string name="tvs_share_help">Permet aux téléviseurs jumelés de voir la durée d\'utilisation de chaque appli ici, et garde les réglages pareils sur tous : un changement sur l\'un se rend aux autres. Les chaînes, les entrées et la télécommande restent propres à chaque téléviseur. Désactivé par défaut; le désactiver arrête tout.</string>
     <string name="tvs_scope">Le temps d\'écran montre</string>
-    <string name="tvs_scope_help">Dans Index, soit ce téléviseur seul, soit tous les téléviseurs jumelés additionnés. Les applis se reconnaissent par leur paquet, ou par leur nom quand le paquet diffère.</string>
+    <string name="tvs_scope_help">Sur l’accueil, soit ce téléviseur seul, soit tous les téléviseurs jumelés additionnés. Les applis se reconnaissent par leur paquet, ou par leur nom quand le paquet diffère.</string>
     <string name="tvs_scope_this">Ce téléviseur</string>
     <string name="tvs_scope_all">Tous</string>
     <string name="tvs_name">Nom de ce téléviseur</string>
@@ -703,9 +631,7 @@ Elle permet à Couch de changer les réglages de toute la télé sur cette page.
     <string name="menu_stopped">Arrêtée</string>
     <string name="menu_cache_cleared">Cache vidé</string>
     <string name="menu_shell_failed">Couch ne peut pas faire ça sur cette télé</string>
-    <string name="move_hint">▲▼ déplacer · OK déposer · Retour annuler</string>
     <string name="text_popover_hint">OK enregistre · Retour annule</string>
-    <string name="choose_channel_label">%1$s. Choisir une chaîne</string>
 
     <!-- Home Assistant -->
     <string name="section_home">Maison</string>
@@ -726,14 +652,14 @@ Elle permet à Couch de changer les réglages de toute la télé sur cette page.
     <string name="home_state_offline">Hors ligne</string>
     <string name="home_dimming">◀  %1$d %%  ▶</string>
     <string name="hass_title">Home Assistant</string>
-    <string name="hass_hint">Jusqu\'à six lumières, prises et électroménagers sur une ligne, en haut de l\'Index. OK allume ou éteint une lumière ou une prise, maintenir OK règle l\'intensité.</string>
-    <string name="hass_help">Lumières, prises et électroménagers dans l\'Index</string>
+    <string name="hass_hint">Jusqu\'à six lumières, prises et électroménagers sur une ligne, en haut de l\'accueil. OK allume ou éteint une lumière ou une prise, maintenir OK règle l\'intensité.</string>
+    <string name="hass_help">Lumières, prises et électroménagers sur l\'accueil</string>
     <string name="hass_connection">Connexion</string>
     <string name="hass_connect">Connecter</string>
     <string name="hass_connect_help">Scannez le code avec votre téléphone et collez un jeton d\'accès longue durée, créé dans Home Assistant sous votre profil, Sécurité.</string>
     <string name="hass_not_connected">Non connecté</string>
     <string name="hass_forget">Déconnecter</string>
-    <string name="hass_forget_help">Oublie l\'adresse et le jeton; la rangée quitte l\'Index.</string>
+    <string name="hass_forget_help">Oublie l\'adresse et le jeton; la rangée quitte l\'accueil.</string>
     <string name="hass_loading">Lecture de vos appareils…</string>
     <string name="hass_unreachable">Home Assistant est injoignable. Vérifiez qu\'il fonctionne, puis revenez sur cette page.</string>
     <string name="hass_in_row">Dans la rangée (%1$d sur %2$d)</string>
