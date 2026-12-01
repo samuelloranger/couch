@@ -23,7 +23,7 @@ import cloud.samlo.couch.ui.dp
 class MosaicPanel(private val activity: Activity, private val fallback: () -> View?) : FrameLayout(activity) {
     private val scrim = FlatView(activity).apply { setBackgroundColor(SCRIM) }
     private val panel = FrameLayout(activity).apply { setBackgroundColor(PANEL) }
-    private val sheet = AppSheet(activity, modal = true)
+    private val sheet = AppSheet(activity)
     private val width = activity.dp(PANEL_W)
     /** The view the open sheet returns focus to, found again by [anchorKey] when a reload replaced it. */
     private var anchor: View? = null
@@ -144,9 +144,8 @@ class MosaicPanel(private val activity: Activity, private val fallback: () -> Vi
     }
 
     private companion object {
-        // Three action tiles (AppSheet: 3 x 114 + 2 x 8, inset 8 each side) plus the side margins.
-        const val PANEL_W = 424
         const val SIDE = 24
+        const val PANEL_W = AppSheet.WIDTH + 2 * SIDE
         const val TOP = 36
         const val SCRIM = 0x8C000000.toInt()
         const val RULE = 0x14FFFFFF

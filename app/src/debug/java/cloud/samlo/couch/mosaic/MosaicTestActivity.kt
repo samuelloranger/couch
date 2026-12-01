@@ -46,10 +46,10 @@ class MosaicTestActivity : Activity() {
         mosaic.bind(data ?: defaultData(this), Config())
     }
 
-    /** A small app menu for the tests: a Pin tile and a Manage row. */
+    /** An app menu for the tests: the most arrange tiles a page has, and a Manage row. */
     private fun menuSpec(name: String): AppSheet.Spec = AppSheet.Spec(
         name = name, subtitle = "", iconPkg = null, iconDp = 56,
-        tiles = listOf(Popover.Item(0, "Pin") {}),
+        tiles = List(AppSheet.MAX_TILES) { Popover.Item(0, "Tile $it") {} },
         sections = listOf(AppSheet.Section("Manage", listOf(Popover.Item(0, "Rename") {}))),
     )
 
