@@ -25,7 +25,7 @@ class MosaicPanel(private val activity: Activity, private val fallback: () -> Vi
     private val panel = FrameLayout(activity).apply { setBackgroundColor(PANEL) }
     private val sheet = AppSheet(activity, modal = true)
     private val width = activity.dp(PANEL_W)
-    /** The view the open sheet returns focus to, found again by [anchorKey] when a reload replaced it. */
+    /** The view the open sheet returns focus to, found again by [anchorFind] when a reload replaced it. */
     private var anchor: View? = null
     private var anchorFind: (() -> View?)? = null
 

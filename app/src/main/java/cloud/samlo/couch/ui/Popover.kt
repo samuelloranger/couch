@@ -327,7 +327,6 @@ class Popover private constructor(
         rows[index].relabel(if (back) item.label else confirm, warn = !back)
     }
 
-    /** Runs [block] once the window is up. */
     private fun onShown(block: () -> Unit) {
         shownHook = block
     }
