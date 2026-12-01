@@ -25,21 +25,18 @@ import cloud.samlo.couch.ui.dp
 import cloud.samlo.couch.ui.dpf
 
 /**
- * An app's page: its icon and name over what can be done with it. An app
- * with no channel shows one as the column's content (an Open button, [modal] false); the long-press
- * menu shows another over the whole column (arrange tiles, a Manage list, Uninstall alone below,
- * [modal] true). Both are built from the same [Spec], so the actions look and move the same way.
+ * An app's page in the long-press menu: its icon and name over what can be done with it (arrange
+ * tiles, a Manage list, Uninstall alone below).
  *
- * The sheet routes its own D-pad moves (tiles across, rows down, tiles again up). What leaves it:
- * Left and Down from the inline sheet go to its owner's routing; the modal one never lets focus
- * out, its owner closes it on Left (from the first tile or any row) and Back.
+ * The sheet routes its own D-pad moves (tiles across, rows down, tiles again up) and never lets
+ * focus out: its owner closes it on Left (from the first tile or any row) and Back.
  */
 @SuppressLint("ViewConstructor")
-class AppSheet(context: Context, private val modal: Boolean) : FrameLayout(context) {
+class AppSheet(context: Context) : FrameLayout(context) {
     /**
-     * What a sheet shows. [open] is the filled primary button; [tiles] a row of arrange tiles; each
-     * [Section] a titled list of rows. [up] rebuilds the page this one came from (Back returns to it),
-     * and [focus] names the item to focus when the page opens.
+     * What a sheet shows. [tiles] is a row of arrange tiles; each [Section] a titled list of rows.
+     * [up] rebuilds the page this one came from (Back returns to it), and [focus] names the item to
+     * focus when the page opens.
      */
     class Spec(
         val name: String,
@@ -47,7 +44,6 @@ class AppSheet(context: Context, private val modal: Boolean) : FrameLayout(conte
         /** The app whose launcher icon heads the page; it is drawn off the main thread and set on arrival. */
         val iconPkg: String?,
         val iconDp: Int,
-        val open: Popover.Item? = null,
         val tiles: List<Popover.Item> = emptyList(),
         val sections: List<Section> = emptyList(),
         val up: (() -> Spec)? = null,
@@ -60,7 +56,6 @@ class AppSheet(context: Context, private val modal: Boolean) : FrameLayout(conte
     private val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val main = Handler(Looper.getMainLooper())
     private val unask = Runnable { ask(null) }
-    private var openButton: ActionButton? = null
     private var tiles: List<SheetTile> = emptyList()
     private var rows: List<SheetRow> = emptyList()
     /** The tile focus last stood on, where Up from the rows returns. */
@@ -92,15 +87,6 @@ class AppSheet(context: Context, private val modal: Boolean) : FrameLayout(conte
         column.removeAllViews()
         lastTile = 0
         column.addView(header(next), LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { marginStart = context.dp(INSET) })
-        openButton = next.open?.let { item ->
-            ActionButton(context, filled = true).sizedFor(OPEN_W).apply {
-                text = item.label
-                setOnClickListener { pick(item, null) }
-            }.also { column.addView(it, LinearLayout.LayoutParams(context.dp(OPEN_W), context.dp(OPEN_H)).apply {
-                marginStart = context.dp(INSET)
-                topMargin = context.dp(OPEN_TOP)
-            }) }
-        }
         tiles = next.tiles.map { item -> SheetTile(context, item).apply { setOnClickListener { pick(item, null) } } }
         if (tiles.isNotEmpty()) {
             column.addView(LinearLayout(context).apply {
@@ -139,7 +125,7 @@ class AppSheet(context: Context, private val modal: Boolean) : FrameLayout(conte
     }
 
     /** The page's first focusable: where focus lands coming in from the list. */
-    fun entry(): View? = openButton ?: tiles.firstOrNull() ?: rows.firstOrNull()
+    fun entry(): View? = tiles.firstOrNull() ?: rows.firstOrNull()
 
     /** Puts focus on the page's [Spec.focus] item, else its first focusable. */
     fun focusFirst() {
@@ -150,7 +136,7 @@ class AppSheet(context: Context, private val modal: Boolean) : FrameLayout(conte
     }
 
     /** True when Left from [view] has nowhere to go inside the sheet: the first tile, or any row. */
-    fun atLeftEdge(view: View?): Boolean = view != null && (view === openButton || view === tiles.firstOrNull() || view is SheetRow)
+    fun atLeftEdge(view: View?): Boolean = view != null && (view === tiles.firstOrNull() || view is SheetRow)
 
     private fun pick(item: Popover.Item, row: SheetRow?) {
         // A row that asks twice keeps the sheet open on its first OK.
@@ -174,33 +160,25 @@ class AppSheet(context: Context, private val modal: Boolean) : FrameLayout(conte
     override fun focusSearch(focused: View?, direction: Int): View? {
         return when {
             focused is SheetTile -> when (direction) {
-                FOCUS_LEFT -> tiles.getOrNull(tiles.indexOf(focused) - 1) ?: edge(focused, direction)
+                FOCUS_LEFT -> tiles.getOrNull(tiles.indexOf(focused) - 1) ?: focused
                 FOCUS_RIGHT -> tiles.getOrNull(tiles.indexOf(focused) + 1) ?: focused
                 FOCUS_DOWN -> {
                     lastTile = tiles.indexOf(focused)
-                    rows.firstOrNull() ?: edge(focused, direction)
+                    rows.firstOrNull() ?: focused
                 }
                 else -> focused
             }
             focused is SheetRow -> {
                 val i = rows.indexOf(focused)
                 when (direction) {
-                    FOCUS_UP -> rows.getOrNull(i - 1) ?: tiles.getOrNull(lastTile) ?: openButton ?: focused
-                    FOCUS_DOWN -> rows.getOrNull(i + 1) ?: edge(focused, direction)
-                    FOCUS_LEFT -> edge(focused, direction)
+                    FOCUS_UP -> rows.getOrNull(i - 1) ?: tiles.getOrNull(lastTile) ?: focused
+                    FOCUS_DOWN -> rows.getOrNull(i + 1) ?: focused
                     else -> focused
                 }
-            }
-            focused === openButton -> when (direction) {
-                FOCUS_LEFT, FOCUS_DOWN -> edge(focused, direction)
-                else -> focused
             }
             else -> focused
         }
     }
-
-    /** Past the sheet's own edge: an inline sheet hands over to the screen's routing, a menu stays put. */
-    private fun edge(focused: View?, direction: Int): View? = if (modal) focused else super.focusSearch(focused, direction)
 
     override fun onDetachedFromWindow() {
         main.removeCallbacks(unask)
@@ -282,12 +260,9 @@ class AppSheet(context: Context, private val modal: Boolean) : FrameLayout(conte
             }
         }
 
-        const val OPEN_W = 200
-        const val OPEN_H = 40
         private const val ICON_RADIUS_RATIO = 0.2f
         /** The text's left edge from the sheet's: rows start this much further left so their plates reach beyond it. */
         private const val INSET = 8
-        private const val OPEN_TOP = 20
         private const val TILES_TOP = 18
         private const val TILE_W = 114
         private const val TILE_H = 84
