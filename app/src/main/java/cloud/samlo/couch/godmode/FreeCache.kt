@@ -46,9 +46,9 @@ internal object FreeCache {
             else -> activity.getString(R.string.shell_no_ok)
         }
 
-    /** Below a megabyte the counter only moves because something else wrote meanwhile. */
     /** `pm trim-caches` can print nothing for minutes on a full disk. */
     private const val TRIM_WAIT_MS = 300_000
 
+    /** Below a megabyte the counter only moves because something else wrote meanwhile. */
     private const val MEANINGFUL = 1024L * 1024L
 }

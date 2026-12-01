@@ -9,7 +9,6 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.drawable.ColorDrawable
-import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.os.Handler
@@ -327,7 +326,6 @@ class Popover private constructor(
         rows[index].relabel(if (back) item.label else confirm, warn = !back)
     }
 
-    /** Runs [block] once the window is up. */
     private fun onShown(block: () -> Unit) {
         shownHook = block
     }
@@ -538,12 +536,9 @@ internal class PopoverRow(context: Context, item: Popover.Item) : LinearLayout(c
         }
         label.setTextColor(labelTint)
         icon.setColorFilter(iconTint)
-        background = if (chosen) ringedRow(context) else null
+        background = if (chosen) Focus.plate(context, ROW_RADIUS) else null
     }
 }
-
-/** A focused row: the shared plate and accent marker. */
-private fun ringedRow(context: Context): Drawable = Focus.plate(context, ROW_RADIUS)
 
 /**
  * The pointer: a 10dp square turned 45°, so its tip reaches past the panel's edge. [edge] is the
