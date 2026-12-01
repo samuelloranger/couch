@@ -5,6 +5,7 @@ import android.view.View
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import cloud.samlo.couch.index.AppSheet
 import cloud.samlo.couch.ui.Card
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -82,10 +83,27 @@ class MosaicMenuTest {
     @Test
     fun focusStaysInsideWhileItIsOpen() {
         openMenu()
-        val sheetFocus = activity.currentFocus
+        repeat(AppSheet.MAX_TILES - 1) { instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_RIGHT) }
+        val lastTile = activity.currentFocus
         // Right at the sheet's edge has nowhere to go: focus never leaks to the tiles beneath.
         instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_RIGHT)
-        assertEquals(sheetFocus, activity.currentFocus)
+        assertEquals(lastTile, activity.currentFocus)
         assertTrue(activity.mosaic.menuOpen)
+    }
+
+    @Test
+    fun everyArrangeTileFitsOnScreen() {
+        openMenu()
+        repeat(AppSheet.MAX_TILES - 1) { instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_RIGHT) }
+        val lastTile = activity.currentFocus ?: error("nothing has focus")
+        // Laid-out position, summed up to the window: the panel's slide-in translation doesn't count.
+        var right = lastTile.width
+        var view: View = lastTile
+        while (true) {
+            right += view.left
+            view = view.parent as? View ?: break
+        }
+        val screen = activity.window.decorView.width
+        assertTrue("last tile ends at $right px, past the screen's $screen", right <= screen)
     }
 }

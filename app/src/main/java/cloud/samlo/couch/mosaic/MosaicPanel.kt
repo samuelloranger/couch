@@ -144,9 +144,8 @@ class MosaicPanel(private val activity: Activity, private val fallback: () -> Vi
     }
 
     private companion object {
-        // Three action tiles (AppSheet: 3 x 114 + 2 x 8, inset 8 each side) plus the side margins.
-        const val PANEL_W = 424
         const val SIDE = 24
+        const val PANEL_W = AppSheet.WIDTH + 2 * SIDE
         const val TOP = 36
         const val SCRIM = 0x8C000000.toInt()
         const val RULE = 0x14FFFFFF

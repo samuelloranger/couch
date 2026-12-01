@@ -267,6 +267,10 @@ class AppSheet(context: Context) : FrameLayout(context) {
         private const val TILE_W = 114
         private const val TILE_H = 84
         private const val TILE_GAP = 8
+        /** The most arrange tiles a page has: Pin, Move, Folder and Hide. */
+        const val MAX_TILES = 4
+        /** Room for [MAX_TILES] arrange tiles with the inset on both sides. */
+        const val WIDTH = INSET + MAX_TILES * TILE_W + (MAX_TILES - 1) * TILE_GAP + INSET
         private const val SECTION_TOP = 18
         private const val TITLE_H = 20
         private const val ROW_H = 34
