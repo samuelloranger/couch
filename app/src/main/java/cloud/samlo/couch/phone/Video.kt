@@ -182,25 +182,29 @@ class Video(private val context: Context) {
         }
     }
 
-    private fun newConfig(mine: Int, sps: ByteArray, pps: ByteArray) = synchronized(lock) {
-        if (!current(mine)) return
-        val frame = Wire.config(sps, pps)
-        config = frame
-        wanting.toList().forEach { it.sendVideo(frame, false, force = true) }
+    private fun newConfig(mine: Int, sps: ByteArray, pps: ByteArray) {
+        synchronized(lock) {
+            if (!current(mine)) return
+            val frame = Wire.config(sps, pps)
+            config = frame
+            wanting.toList().forEach { it.sendVideo(frame, false, force = true) }
+        }
     }
 
-    private fun publish(mine: Int, unit: AccessUnit) = synchronized(lock) {
-        if (!current(mine)) return
-        gop.add(unit)
-        if (state != "live") {
-            state = "live"
-            broadcast()
+    private fun publish(mine: Int, unit: AccessUnit) {
+        synchronized(lock) {
+            if (!current(mine)) return
+            gop.add(unit)
+            if (state != "live") {
+                state = "live"
+                broadcast()
+            }
+            val frame = unit.frame()
+            val oversized = wanting.toList().filter { !it.sendVideo(frame, unit.key) }
+            log(wanting.maxOfOrNull { it.depth } ?: 0)
+            // A frame that can't fit a sealed frame can't be sent at any quality setting this phone is on.
+            if (oversized.isNotEmpty() && unit.key) halt("error", "Picture too large. Lower the quality.")
         }
-        val frame = unit.frame()
-        val oversized = wanting.toList().filter { !it.sendVideo(frame, unit.key) }
-        log(wanting.maxOfOrNull { it.depth } ?: 0)
-        // A frame that can't fit a sealed frame can't be sent at any quality setting this phone is on.
-        if (oversized.isNotEmpty() && unit.key) halt("error", "Picture too large. Lower the quality.")
     }
 
     /** One line a second while streaming: units, mean ms from first byte read to the writer's queue, deepest queue. */
