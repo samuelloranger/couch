@@ -149,12 +149,12 @@ dependencies {
     // Plays Home Assistant's side of the WebSocket in HassSocketTest.
     testImplementation("com.squareup.okhttp3:mockwebserver3:5.5.1")
     // The android.jar used by JVM tests only has stubs for org.json.
-    testImplementation("org.json:json:20260814")
+    testImplementation("org.json:json:20261213")
     // Reads back the QR codes Couch draws itself; tests only, nothing ships.
     testImplementation("com.google.zxing:core:3.5.4")
     // The instrumented D-pad suite over IndexScreen. Test-only: nothing of this reaches the APK.
-    androidTestImplementation("androidx.test.ext:junit:1.2.1")
-    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.3.0")
+    androidTestImplementation("androidx.test:runner:1.7.0")
 }
 
 // Release is the variant that ships, so its unit tests must run too (AGP skips them by default).
