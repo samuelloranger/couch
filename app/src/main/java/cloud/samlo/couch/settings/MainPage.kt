@@ -36,12 +36,13 @@ class MainPage(private val ctx: SettingsContext) : SettingsPage {
     private val o = ctx.options
     private val config get() = ctx.config
     private val rail = Rail(ctx)
-    private var current = Group.LOOK
+    private val gate = ShowGate(Group.LOOK)
+    private val current get() = gate.current
 
     override fun build() {
         rail.build(current)
         rail.listen(onFocus = {
-            if (it != current) show(it)
+            if (gate.shouldShowOnRailFocus(it)) show(it)
             // After show: describing the group's first option writes that row's keys, which are not the rail's.
             ctx.layout.keys.setText(R.string.keys_rail)
         }, onEnter = ::enter)
@@ -65,6 +66,15 @@ class MainPage(private val ctx: SettingsContext) : SettingsPage {
     override fun onResume() {
         // The page just closed saved its own copy; saving this one as it was would undo that.
         ctx.config = Config.load(ctx.files.dir)
+        if (current == Group.COUCH && gate.godmodeToggled(config.godmode)) {
+            // The unlock (or hide) page flipped godmode under us: the Couch row set changed, so
+            // refresh() on the existing rows is not enough — rebuild, landing on the Godmode row
+            // after an unlock and back on About after a hide.
+            rebuild(ctx.str(if (config.godmode) R.string.godmode else R.string.about))
+            warnings()
+            loadGalleryCount()
+            return
+        }
         o.rows().forEach { it.refresh() }
         if (current == Group.COUCH) showUpdate?.invoke()
         summarize()
@@ -115,28 +125,37 @@ class MainPage(private val ctx: SettingsContext) : SettingsPage {
     /** Fills the list on the right with [group]'s options. */
     private fun show(group: Group) {
         val direction = group.ordinal.compareTo(current.ordinal)
-        current = group
-        rail.select(group)
-        ctx.layout.clear()
-        ctx.layout.title.text = ctx.str(group.title)
-        summarize()
-        when (group) {
-            Group.LOOK -> look()
-            Group.HOME -> home()
-            Group.CLOCK -> clock()
-            Group.CONNECTIONS -> connections()
-            Group.COUCH -> system()
+        // A show already building drops re-entrant calls: clearing the list detaches the focused
+        // row and the focus fallback would otherwise talk the rail into a nested show (#81).
+        if (!gate.beginShow(group)) return
+        try {
+            rail.select(group)
+            // Park focus on the target rail item before its rows go, so the fallback never fires;
+            // only when focus is in the list, so rail navigation keeps its own focus.
+            if (inPage()) rail.item(group).requestFocus()
+            ctx.layout.clear()
+            ctx.layout.title.text = ctx.str(group.title)
+            summarize()
+            when (group) {
+                Group.LOOK -> look()
+                Group.HOME -> home()
+                Group.CLOCK -> clock()
+                Group.CONNECTIONS -> connections()
+                Group.COUCH -> system()
+            }
+            // Left from a row that doesn't use it goes back to this group, not to whichever is nearest.
+            val back = rail.item(group).id
+            val all = o.rows()
+            all.forEach { it.nextFocusLeftId = back }
+            all.firstOrNull()?.let {
+                it.nextFocusUpId = it.id
+                // The detail column starts on the group's first option, so it never sits empty.
+                ctx.layout.describe(it, direction)
+            }
+            all.lastOrNull()?.let { if (it.nextFocusDownId == View.NO_ID) it.nextFocusDownId = it.id }
+        } finally {
+            gate.endShow()
         }
-        // Left from a row that doesn't use it goes back to this group, not to whichever is nearest.
-        val back = rail.item(group).id
-        val all = o.rows()
-        all.forEach { it.nextFocusLeftId = back }
-        all.firstOrNull()?.let {
-            it.nextFocusUpId = it.id
-            // The detail column starts on the group's first option, so it never sits empty.
-            ctx.layout.describe(it, direction)
-        }
-        all.lastOrNull()?.let { if (it.nextFocusDownId == View.NO_ID) it.nextFocusDownId = it.id }
     }
 
     /** How the open group is set, under its name; amber while a permission it holds is off. */
@@ -281,6 +300,7 @@ class MainPage(private val ctx: SettingsContext) : SettingsPage {
 
     /** The app itself: its version, updates, and the way out to Android. */
     private fun system() {
+        gate.noteCouchBuilt(config.godmode)
         about()
         if (config.godmode) godmodeRow()
         o.leaves(ctx.str(R.string.android_settings), ctx.str(R.string.android_settings_help)) {
