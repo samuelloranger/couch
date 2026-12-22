@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.ActivityOptions
 import android.graphics.drawable.GradientDrawable
+import android.text.TextUtils
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
@@ -472,6 +473,7 @@ class MosaicScreen(
     private fun text(sizeSp: Float, weight: Int, color: Int, widthDp: Int, heightDp: Int): IndexText =
         IndexText(activity, sizeSp, weight, color).apply {
             maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
             layoutParams = LayoutParams(activity.dp(widthDp), activity.dp(heightDp))
         }
 

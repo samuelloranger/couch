@@ -60,6 +60,7 @@ class MosaicHero(private val context: Context, layout: MosaicLayout, private val
     }
     private val line = IndexText(context, Type.LABEL, 500, Tokens.textPrimary).apply {
         maxLines = 1
+        ellipsize = TextUtils.TruncateAt.END
         alpha = 0.85f
     }
     private val track = FlatView(context).apply { setBackgroundColor(TRACK) }
