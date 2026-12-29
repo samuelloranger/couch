@@ -151,7 +151,7 @@ dependencies {
     // The android.jar used by JVM tests only has stubs for org.json.
     testImplementation("org.json:json:20261213")
     // Reads back the QR codes Couch draws itself; tests only, nothing ships.
-    testImplementation("com.google.zxing:core:3.5.4")
+    testImplementation("com.google.zxing:core:3.6.0")
     // The instrumented D-pad suite over IndexScreen. Test-only: nothing of this reaches the APK.
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
     androidTestImplementation("androidx.test:runner:1.7.0")
